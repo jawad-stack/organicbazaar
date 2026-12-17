@@ -2,8 +2,9 @@ import { NextResponse } from "next/server"
 import { connectDB } from "@/lib/db/connection"
 import { Review } from "@/lib/db/models/review"
 
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params
     const body = await request.json()
     const { type } = body
 
@@ -13,7 +14,7 @@ export async function POST(request: Request, { params }: { params: { id: string 
 
     await connectDB()
 
-    const review = await Review.findById(params.id)
+    const review = await Review.findById(id)
     if (!review) {
       return NextResponse.json({ error: "Review not found" }, { status: 404 })
     }

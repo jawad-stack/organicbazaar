@@ -20,7 +20,7 @@ export interface IBlogPost extends Document {
 const BlogSchema = new Schema<IBlogPost>(
   {
     title: { type: String, required: true, index: true },
-    slug: { type: String, required: true, unique: true, index: true },
+    slug: { type: String, required: true, unique: true },
     excerpt: { type: String, required: true },
     content: { type: String, required: true },
     category: { type: String, required: true, index: true },

@@ -1,9 +1,13 @@
 import { connectDB } from "@/lib/db/connection"
 import { Product } from "@/lib/db/models/product"
+import { requireAdmin } from "@/lib/auth/admin"
 import { type NextRequest, NextResponse } from "next/server"
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const authError = await requireAdmin(request)
+    if (authError) return authError
+
     await connectDB()
 
     const { id } = await params
@@ -25,6 +29,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const authError = await requireAdmin(request)
+    if (authError) return authError
+
     await connectDB()
 
     const { id } = await params
@@ -41,6 +48,9 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         variants: body.variants,
         images: body.images,
         categories: body.categories,
+        seoTitle: body.seoTitle,
+        seoDescription: body.seoDescription,
+        seoKeywords: Array.isArray(body.seoKeywords) ? body.seoKeywords : undefined,
       },
       { new: true },
     )
@@ -66,6 +76,9 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const authError = await requireAdmin(request)
+    if (authError) return authError
+
     await connectDB()
 
     const { id } = await params

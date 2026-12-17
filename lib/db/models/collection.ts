@@ -14,7 +14,7 @@ export interface ICollection extends Document {
 const collectionSchema = new Schema<ICollection>(
   {
     name: { type: String, required: true },
-    slug: { type: String, required: true, unique: true, sparse: true, index: true },
+    slug: { type: String, required: true, unique: true, sparse: true },
     description: { type: String, required: true },
     image: { type: String, required: true },
     seoDescription: String,
@@ -22,7 +22,5 @@ const collectionSchema = new Schema<ICollection>(
   },
   { timestamps: true },
 )
-
-collectionSchema.index({ slug: 1 })
 
 export const Collection = mongoose.models.Collection || mongoose.model<ICollection>("Collection", collectionSchema)

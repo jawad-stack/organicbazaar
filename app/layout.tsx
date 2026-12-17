@@ -3,46 +3,48 @@ import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
-import { CartIcon } from "@/components/cart-icon"
-import Script from "next/script";
+import Script from "next/script"
 import Link from "next/link"
-import { MobileNav } from "@/components/mobile-nav"
-import { Leaf, Mail } from "lucide-react"
 import Image from "next/image"
+import { CartIcon } from "@/components/cart-icon"
+import { MobileNav } from "@/components/mobile-nav"
+import { NewsletterSignup } from "@/components/newsletter-signup"
+import { WhatsAppWidget } from "@/components/whatsapp-widget"
+import { SITE_CONFIG } from "@/lib/site-config"
 import "./globals.css"
 
 const _geist = Geist({ subsets: ["latin"] })
 const _geistMono = Geist_Mono({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "Organic Bazaar - 100% Organic Products Online Store",
+  title: "Organic Bazaar - Pure Pakistani Bilona Desi Ghee & Organic Pantry",
   description:
-    "Shop premium 100% organic, sustainably sourced products at Organic Bazaar. From wellness to beauty, discover high-quality organic items for a healthier, sustainable lifestyle.",
+    "Shop 100% pure Bilona Cow & Buffalo Desi Ghee, raw organic honey, desi eggs, and homemade organic essentials with Cash on Delivery across Pakistan.",
   generator: "Organic Bazaar",
   keywords: [
-    "organic products",
-    "sustainable shopping",
-    "eco-friendly",
-    "natural products",
     "organic bazaar",
-    "buy organic online",
-    "desi ghee", 
-    "pure honey",
+    "pure desi ghee pakistan",
+    "bilona desi ghee",
+    "cow desi ghee",
+    "buffalo desi ghee",
+    "raw honey pakistan",
+    "organic pantry pakistan",
     "achaar",
   ],
   authors: [{ name: "Organic Bazaar" }],
   openGraph: {
-    title: "Organic Bazaar - 100% Organic Products Online Store",
-    description: "Shop premium 100% organic, sustainably sourced products at Organic Bazaar.",
+    title: "Organic Bazaar - Pure Pakistani Bilona Desi Ghee & Organic Pantry",
+    description:
+      "Small-batch Bilona Desi Ghee, raw honey, and natural Pakistani kitchen staples delivered nationwide with Cash on Delivery.",
     type: "website",
     siteName: "Organic Bazaar",
-    locale: "en_US",
+    locale: "en_PK",
     images: ["/apple-icon.png"],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Organic Products Store - Shop Pure & Sustainable",
-    description: "Discover our curated selection of 100% organic, sustainably sourced products.",
+    title: "Organic Bazaar - Pure Bilona Desi Ghee & Organic Essentials",
+    description: "Discover farm-fresh Pakistani organic staples delivered to your doorstep.",
     images: ["/apple-icon.png"],
   },
   robots: {
@@ -56,19 +58,17 @@ export const metadata: Metadata = {
       "max-video-preview": -1,
     },
   },
-icons: {
-  icon: [
-    "/favicon.ico", // ← PRIMARY (critical)
-    { url: "/icon.svg", type: "image/svg+xml" },
-    { url: "/icon-light-32x32.png", media: "(prefers-color-scheme: light)" },
-    { url: "/icon-dark-32x32.png", media: "(prefers-color-scheme: dark)" },
-  ],
-  shortcut: "/favicon.ico",
-  apple: "/apple-icon.png",
-},
-
-
-  metadataBase: new URL(process.env.NEXT_PUBLIC_METADATA_BASE || "http://localhost:3000"),
+  icons: {
+    icon: [
+      "/favicon.ico",
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-light-32x32.png", media: "(prefers-color-scheme: light)" },
+      { url: "/icon-dark-32x32.png", media: "(prefers-color-scheme: dark)" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/apple-icon.png",
+  },
+  metadataBase: new URL(process.env.NEXT_PUBLIC_METADATA_BASE || SITE_CONFIG.url),
 }
 
 export const viewport = {
@@ -88,11 +88,7 @@ export default function RootLayout({
         <meta name="theme-color" content="#6b9a7a" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-          {/* Google Ads Global Tag */}
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=AW-17816832290"
-          strategy="afterInteractive"
-        />
+        <Script src="https://www.googletagmanager.com/gtag/js?id=AW-17816832290" strategy="afterInteractive" />
         <Script id="google-ads" strategy="afterInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
@@ -105,56 +101,51 @@ export default function RootLayout({
       <body className={`font-sans antialiased`} suppressHydrationWarning>
         <header className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/75 border-b border-border/50">
           <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            {/* Brand */}
-            <Link
-              href="/"
-              className="relative h-10 w-48 flex items-center hover:opacity-90 transition-opacity duration-200"
-            >
-              <Image
-                src="/apple-icon.png"
-                alt="Organic Bazaar"
-                fill
-                className="object-contain"
-                priority
-                sizes="192px"
-              />
+            <Link href="/" className="flex items-center gap-2.5 hover:opacity-90 transition-opacity duration-200">
+              <div className="relative h-9 w-9 overflow-hidden rounded-lg border border-primary/20 bg-primary/5 flex-shrink-0">
+                <Image src="/apple-icon.png" alt="Organic Bazaar logo" fill className="object-cover" priority sizes="36px" />
+              </div>
+              <div className="flex flex-col leading-none">
+                <span className="text-lg font-bold tracking-tight text-foreground">Organic Bazaar</span>
+                <span className="text-[10px] font-medium tracking-wider uppercase text-primary">
+                  Pure Desi Pantry
+                </span>
+              </div>
             </Link>
 
-            {/* Desktop Navigation Links */}
             <div className="hidden md:flex items-center gap-8">
               <Link
                 href="/products"
-                className="text-sm font-medium text-foreground/70 hover:text-foreground transition-colors duration-200"
+                className="text-sm font-medium text-foreground/75 hover:text-primary transition-colors duration-200"
               >
                 Products
               </Link>
               <Link
                 href="/about"
-                className="text-sm font-medium text-foreground/70 hover:text-foreground transition-colors duration-200"
+                className="text-sm font-medium text-foreground/75 hover:text-primary transition-colors duration-200"
               >
                 About
               </Link>
               <Link
                 href="/blog"
-                className="text-sm font-medium text-foreground/70 hover:text-foreground transition-colors duration-200"
+                className="text-sm font-medium text-foreground/75 hover:text-primary transition-colors duration-200"
               >
-                Blog
+                Journal
               </Link>
               <Link
                 href="/faq"
-                className="text-sm font-medium text-foreground/70 hover:text-foreground transition-colors duration-200"
+                className="text-sm font-medium text-foreground/75 hover:text-primary transition-colors duration-200"
               >
                 FAQ
               </Link>
               <Link
                 href="/contact"
-                className="text-sm font-medium text-foreground/70 hover:text-foreground transition-colors duration-200"
+                className="text-sm font-medium text-foreground/75 hover:text-primary transition-colors duration-200"
               >
                 Contact
               </Link>
             </div>
 
-            {/* Right Side: Mobile Menu + Cart */}
             <div className="flex items-center gap-2">
               <CartIcon />
               <MobileNav />
@@ -164,30 +155,20 @@ export default function RootLayout({
 
         {children}
 
-        {/* CHANGE: Redesigned footer with premium styling and proper hierarchy */}
-        <footer className="bg-gradient-to-b from-background to-muted/30 border-t border-border/50 mt-24">
+        <footer className="bg-gradient-to-b from-background to-muted/30 border-t border-border/50 mt-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            {/* Main Footer Content */}
-            <div className="py-12 md:py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 md:gap-12">
-              {/* Brand Column */}
+            <div className="py-12 md:py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 md:gap-10">
               <div className="space-y-4">
-               <Link
-              href="/"
-              className="relative h-10 w-48 flex items-center hover:opacity-90 transition-opacity duration-200"
-            >
-              <Image
-                src="/apple-icon.png"
-                alt="Organic Bazaar"
-                fill
-                className="object-contain"
-                priority
-                sizes="192px"
-              />
-            </Link>
+                <Link href="/" className="inline-flex items-center gap-2.5 hover:opacity-90 transition-opacity">
+                  <div className="relative h-9 w-9 overflow-hidden rounded-lg border border-primary/20 bg-primary/5 flex-shrink-0">
+                    <Image src="/apple-icon.png" alt="Organic Bazaar logo" fill className="object-cover" sizes="36px" />
+                  </div>
+                  <span className="text-lg font-bold tracking-tight text-foreground">Organic Bazaar</span>
+                </Link>
                 <p className="text-sm text-muted-foreground leading-relaxed max-w-xs">
-                  Premium 100% certified organic, sustainably sourced products for a healthier lifestyle.
+                  Pure Bilona Desi Ghee, raw honey, and wholesome Pakistani village essentials crafted in small batches without preservatives.
                 </p>
-                <div className="flex gap-3 pt-2">
+                <div className="flex gap-3 pt-1">
                   <Link
                     href="https://facebook.com/organicbazaar"
                     target="_blank"
@@ -197,17 +178,6 @@ export default function RootLayout({
                   >
                     <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                       <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-                    </svg>
-                  </Link>
-                  <Link
-                    href="https://twitter.com/organicbazaar"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-8 h-8 rounded-lg bg-muted hover:bg-primary/10 flex items-center justify-center text-foreground/60 hover:text-primary transition-all"
-                    aria-label="Twitter"
-                  >
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M23.953 4.57a10 10 0 002.856-10.986c-1.486.074-5.461 1.748-5.461 1.748-.439-.122-.839-.122-1.039-.122-1.938 0-3.5 1.562-3.5 3.5 0 .276.033.552.1.824-2.488-.1-4.849-1.225-6.976-3.039-.439.766-.439 2.209.871 3.39.661.555 1.221.716 1.991.716-.166.584-.496 1.579-1.383 2.344-1.296 1.371-4.281-.042-4.281-.042l-.633 7.251c0 3.622 3.318 5.434 6.921 5.434 3.604 0 5.602-3.368 5.602-5.411 0-.212-.007-.922-.033-1.629 1.038.974 2.4 1.559 3.905 1.559 1.037 0 2.074-.276 2.922-.827.315-.205.632-.405.948-.605.316.2.633.4.948.605.848.551 1.885.827 2.922.827.945 0 1.982-.583 2.974-1.555.03.707.03 1.417.03 1.629 0 2.043-1.998 5.411-5.602 5.411-3.603 0-6.921-1.812-6.921-5.434z" />
                     </svg>
                   </Link>
                   <Link
@@ -226,146 +196,103 @@ export default function RootLayout({
                 </div>
               </div>
 
-              {/* Shop Column */}
               <div>
                 <h4 className="font-semibold text-foreground mb-4 text-sm uppercase tracking-wide">Shop</h4>
                 <ul className="space-y-2.5 text-sm">
                   <li>
-                    <Link
-                      href="/products"
-                      className="text-muted-foreground hover:text-primary transition-colors duration-200"
-                    >
+                    <Link href="/products" className="text-muted-foreground hover:text-primary transition-colors">
                       All Products
                     </Link>
                   </li>
                   <li>
-                    <Link
-                      href="/#collections"
-                      className="text-muted-foreground hover:text-primary transition-colors duration-200"
-                    >
+                    <Link href="/#collections" className="text-muted-foreground hover:text-primary transition-colors">
                       Collections
                     </Link>
                   </li>
                   <li>
-                    <Link
-                      href="/blog"
-                      className="text-muted-foreground hover:text-primary transition-colors duration-200"
-                    >
-                      Blog
+                    <Link href="/blog" className="text-muted-foreground hover:text-primary transition-colors">
+                      Organic Journal
                     </Link>
                   </li>
                   <li>
-                    <Link
-                      href="/about"
-                      className="text-muted-foreground hover:text-primary transition-colors duration-200"
-                    >
-                      About Us
+                    <Link href="/about" className="text-muted-foreground hover:text-primary transition-colors">
+                      Our Story
                     </Link>
                   </li>
                 </ul>
               </div>
 
-              {/* Support Column */}
               <div>
                 <h4 className="font-semibold text-foreground mb-4 text-sm uppercase tracking-wide">Support</h4>
                 <ul className="space-y-2.5 text-sm">
                   <li>
-                    <Link
-                      href="/faq"
-                      className="text-muted-foreground hover:text-primary transition-colors duration-200"
-                    >
+                    <Link href="/faq" className="text-muted-foreground hover:text-primary transition-colors">
                       FAQ
                     </Link>
                   </li>
                   <li>
                     <Link
                       href="/shipping-returns"
-                      className="text-muted-foreground hover:text-primary transition-colors duration-200"
+                      className="text-muted-foreground hover:text-primary transition-colors"
                     >
                       Shipping & Returns
                     </Link>
                   </li>
                   <li>
-                    <Link
-                      href="/contact"
-                      className="text-muted-foreground hover:text-primary transition-colors duration-200"
-                    >
+                    <Link href="/contact" className="text-muted-foreground hover:text-primary transition-colors">
                       Contact Us
                     </Link>
                   </li>
                   <li>
-                    <Link
-                      href="mailto:support@organicbazaar.com"
-                      className="text-muted-foreground hover:text-primary transition-colors duration-200"
+                    <a
+                      href={`mailto:${SITE_CONFIG.email}`}
+                      className="text-muted-foreground hover:text-primary transition-colors"
                     >
                       Email Support
-                    </Link>
+                    </a>
                   </li>
                 </ul>
               </div>
 
-              {/* Company Column */}
               <div>
                 <h4 className="font-semibold text-foreground mb-4 text-sm uppercase tracking-wide">Company</h4>
                 <ul className="space-y-2.5 text-sm">
                   <li>
-                    <Link
-                      href="/privacy-policy"
-                      className="text-muted-foreground hover:text-primary transition-colors duration-200"
-                    >
+                    <Link href="/privacy-policy" className="text-muted-foreground hover:text-primary transition-colors">
                       Privacy Policy
                     </Link>
                   </li>
                   <li>
-                    <Link
-                      href="/terms"
-                      className="text-muted-foreground hover:text-primary transition-colors duration-200"
-                    >
+                    <Link href="/terms" className="text-muted-foreground hover:text-primary transition-colors">
                       Terms of Service
                     </Link>
                   </li>
                   <li>
-                    <Link
-                      href="/cookies"
-                      className="text-muted-foreground hover:text-primary transition-colors duration-200"
-                    >
+                    <Link href="/cookies" className="text-muted-foreground hover:text-primary transition-colors">
                       Cookie Policy
                     </Link>
                   </li>
                   <li>
-                    <Link
-                      href="/sustainability"
-                      className="text-muted-foreground hover:text-primary transition-colors duration-200"
-                    >
-                      Sustainability
+                    <Link href="/sustainability" className="text-muted-foreground hover:text-primary transition-colors">
+                      Purity & Sourcing
                     </Link>
                   </li>
                 </ul>
               </div>
 
-              {/* Newsletter Column */}
               <div>
                 <h4 className="font-semibold text-foreground mb-4 text-sm uppercase tracking-wide">Newsletter</h4>
-                <p className="text-sm text-muted-foreground mb-3">Subscribe for organic tips and exclusive offers.</p>
-                <div className="flex gap-2">
-                  <input
-                    type="email"
-                    placeholder="Your email"
-                    className="flex-1 px-3 py-2 rounded-lg border border-border/50 bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
-                  />
-                  <button className="px-3 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors text-sm font-medium flex items-center justify-center">
-                    <Mail className="w-4 h-4" />
-                  </button>
-                </div>
+                <p className="text-sm text-muted-foreground mb-3">
+                  Get fresh batch alerts, Bilona recipes, and seasonal pantry offers.
+                </p>
+                <NewsletterSignup source="footer" variant="compact" />
               </div>
             </div>
 
-            {/* Footer Divider */}
             <div className="border-t border-border/50" />
 
-            {/* Bottom Footer */}
             <div className="py-6 md:py-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
-              <p>&copy; 2025 Organic Bazaar. All rights reserved. Proudly organic and sustainable.</p>
+              <p>&copy; 2026 Organic Bazaar. All rights reserved. Pure & ethically sourced in Pakistan.</p>
               <div className="flex gap-6">
                 <Link href="/privacy-policy" className="hover:text-primary transition-colors">
                   Privacy
@@ -373,7 +300,7 @@ export default function RootLayout({
                 <Link href="/terms" className="hover:text-primary transition-colors">
                   Terms
                 </Link>
-                <Link href="/sitemap" className="hover:text-primary transition-colors">
+                <Link href="/sitemap.xml" className="hover:text-primary transition-colors">
                   Sitemap
                 </Link>
               </div>
@@ -381,6 +308,7 @@ export default function RootLayout({
           </div>
         </footer>
 
+        <WhatsAppWidget />
         <Analytics />
         <SpeedInsights />
       </body>

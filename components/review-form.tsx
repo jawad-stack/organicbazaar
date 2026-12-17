@@ -115,7 +115,7 @@ export function ReviewForm({ productId, onReviewSubmitted }: ReviewFormProps) {
               id="name"
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
-              placeholder="John Doe"
+              placeholder="e.g., Ahmad Raza"
               required
               minLength={2}
               className="mt-1.5 bg-background/50"
@@ -130,7 +130,7 @@ export function ReviewForm({ productId, onReviewSubmitted }: ReviewFormProps) {
               type="email"
               value={customerEmail}
               onChange={(e) => setCustomerEmail(e.target.value)}
-              placeholder="john@example.com"
+              placeholder="you@example.com"
               required
               className="mt-1.5 bg-background/50"
             />
