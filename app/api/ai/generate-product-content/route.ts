@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server"
+import { requireAdmin } from "@/lib/auth/admin"
 
 export async function POST(request: Request) {
   try {
+    const authError = await requireAdmin(request)
+    if (authError) return authError
+
     const { productTitle, productCategory } = await request.json()
 
     if (!productTitle) {

@@ -1,9 +1,13 @@
 import { connectDB } from "@/lib/db/connection"
 import { BlogPost } from "@/lib/db/models/blog"
+import { requireAdmin } from "@/lib/auth/admin"
 import { type NextRequest, NextResponse } from "next/server"
 
 export async function GET(request: NextRequest) {
   try {
+    const authError = await requireAdmin(request)
+    if (authError) return authError
+
     await connectDB()
 
     const searchParams = request.nextUrl.searchParams
@@ -32,6 +36,9 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const authError = await requireAdmin(request)
+    if (authError) return authError
+
     await connectDB()
 
     const body = await request.json()

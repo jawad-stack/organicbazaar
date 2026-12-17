@@ -1,15 +1,38 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import Image from "next/image"
-import { notFound } from "next/navigation"
+import { notFound, unstable_rethrow } from "next/navigation"
 import { formatDistanceToNow } from "date-fns"
-import { ArrowLeft, Share2 } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { ShareButton } from "@/components/share-button"
 import { connectDB } from "@/lib/db/connection"
 import { BlogPost } from "@/lib/db/models/blog"
+import { escapeRegex } from "@/lib/format"
+import { renderArticleContentToHtml } from "@/lib/markdown"
+import { SITE_CONFIG } from "@/lib/site-config"
 
 interface PageProps {
   params: Promise<{ slug: string }>
+}
+
+async function findPublishedPost(rawSlug: string) {
+  const decodedSlug = decodeURIComponent(rawSlug)
+  const slugCandidates = Array.from(new Set([rawSlug, decodedSlug]))
+
+  let post = (await BlogPost.findOne({
+    slug: { $in: slugCandidates },
+    status: "published",
+  }).lean()) as any
+
+  if (!post) {
+    post = (await BlogPost.findOne({
+      slug: new RegExp(`^${escapeRegex(decodedSlug)}$`, "i"),
+      status: "published",
+    }).lean()) as any
+  }
+
+  return post
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -17,22 +40,23 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   try {
     await connectDB()
-    const post = await BlogPost.findOne({ slug, status: "published" }).lean()
+    const post = await findPublishedPost(slug)
 
     if (!post) {
       return {
-        title: "Post Not Found",
+        title: "Post Not Found | Organic Bazaar",
       }
     }
 
     return {
-      title: post.title,
+      title: `${post.title} | Organic Bazaar Blog`,
       description: post.seoDescription || post.excerpt,
       keywords: post.seoKeywords,
       openGraph: {
         title: post.title,
         description: post.excerpt,
         type: "article",
+        url: `${SITE_CONFIG.url}/blog/${encodeURIComponent(post.slug)}`,
         publishedTime: post.publishedAt?.toISOString(),
         authors: [post.author],
         images: post.image
@@ -47,8 +71,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       },
     }
   } catch (error) {
+    console.error("Error generating blog metadata:", error)
     return {
-      title: "Blog Post",
+      title: "Journal | Organic Bazaar",
     }
   }
 }
@@ -59,16 +84,14 @@ export default async function BlogPostPage({ params }: PageProps) {
   try {
     await connectDB()
 
-    const post = await BlogPost.findOne({ slug, status: "published" }).lean()
+    const post = await findPublishedPost(slug)
 
     if (!post) {
       notFound()
     }
 
-    // Increment views
     await BlogPost.updateOne({ _id: post._id }, { $inc: { views: 1 } })
 
-    // Get related posts from same category
     const relatedPosts = await BlogPost.find({
       category: post.category,
       _id: { $ne: post._id },
@@ -77,11 +100,10 @@ export default async function BlogPostPage({ params }: PageProps) {
       .limit(3)
       .lean()
 
-    // Serialize the data
     const serializedPost = {
       ...post,
       _id: String(post._id),
-      publishedAt: post.publishedAt?.toISOString(),
+      publishedAt: post.publishedAt?.toISOString() || new Date().toISOString(),
       createdAt: post.createdAt?.toISOString(),
       updatedAt: post.updatedAt?.toISOString(),
     }
@@ -92,100 +114,86 @@ export default async function BlogPostPage({ params }: PageProps) {
       publishedAt: p.publishedAt?.toISOString(),
     }))
 
+    const formattedHtml = renderArticleContentToHtml(serializedPost.content || "")
+
     return (
       <main className="bg-background">
-        {/* Back Link */}
         <div className="sticky top-16 z-40 bg-background/95 backdrop-blur border-b border-border/50">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-            <Link href="/blog" className="flex items-center text-primary hover:text-primary/80 transition-colors">
+            <Link href="/blog" className="inline-flex items-center text-primary hover:text-primary/80 transition-colors">
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Blog
             </Link>
           </div>
         </div>
 
-        {/* Hero Image */}
-        <section className="relative h-96 md:h-[500px] overflow-hidden">
+        <section className="relative h-80 md:h-[460px] overflow-hidden bg-muted">
           <Image
-            src={serializedPost.image || "/placeholder.svg?width=1200"}
+            src={serializedPost.image || "/placeholder.svg?height=630&width=1200"}
             alt={serializedPost.title}
-            width={1200}
-            height={800} // required by Next.js, but visually controlled
-            className="w-full h-auto object-cover"
+            fill
+            className="object-cover"
             priority
             sizes="100vw"
           />
-
-          <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/15 to-transparent" />
         </section>
 
-        {/* Article Content */}
         <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-          {/* Header */}
           <div className="mb-8 space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-4">
               <div className="flex items-center gap-4 flex-wrap">
-                <span className="inline-block px-3 py-1 bg-primary/10 text-primary text-xs font-semibold uppercase tracking-wider rounded-full">
+                <Link
+                  href={`/blog?category=${encodeURIComponent(serializedPost.category)}`}
+                  className="inline-block px-3 py-1 bg-primary/10 text-primary text-xs font-semibold uppercase tracking-wider rounded-full hover:bg-primary/20 transition-colors"
+                >
                   {serializedPost.category}
-                </span>
+                </Link>
                 <span className="text-sm text-muted-foreground">
                   {formatDistanceToNow(new Date(serializedPost.publishedAt), { addSuffix: true })}
                 </span>
               </div>
-              <Button size="sm" variant="outline" className="gap-2 bg-transparent">
-                <Share2 className="w-4 h-4" />
-                Share
-              </Button>
+              <ShareButton title={serializedPost.title} text={serializedPost.excerpt} />
             </div>
 
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground text-balance">
+            <h1 className="text-3xl md:text-5xl font-bold text-foreground text-balance leading-tight">
               {serializedPost.title}
             </h1>
 
             <div className="flex items-center gap-4 text-sm text-muted-foreground">
               <span>By {serializedPost.author}</span>
               <span>•</span>
-              <span>{serializedPost.views} views</span>
+              <span>{(serializedPost.views || 0) + 1} views</span>
             </div>
           </div>
 
-          {/* Meta divider */}
           <div className="h-px bg-border/50 my-8" />
 
-          {/* Excerpt */}
-          <p className="text-xl text-muted-foreground mb-8 leading-relaxed">{serializedPost.excerpt}</p>
+          <p className="text-xl text-muted-foreground mb-8 leading-relaxed font-medium">{serializedPost.excerpt}</p>
 
-          {/* Content - Rich text rendering */}
-          <div className="prose prose-invert max-w-none mb-12">
-            <div
-              className="text-foreground leading-relaxed space-y-6"
-              dangerouslySetInnerHTML={{
-                __html: serializedPost.content.replace(/\n/g, "<br/>"),
-              }}
-            />
-          </div>
+          <div
+            className="max-w-none mb-12 text-base md:text-lg"
+            dangerouslySetInnerHTML={{ __html: formattedHtml }}
+          />
 
-          {/* Divider */}
           <div className="h-px bg-border/50 my-12" />
 
-          {/* Author Info */}
-          <div className="bg-muted/30 rounded-lg p-6 mb-12">
-            <p className="text-sm text-muted-foreground mb-2">Written by</p>
+          <div className="bg-muted/30 rounded-lg p-6 mb-12 border border-border/50">
+            <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Written by</p>
             <p className="text-lg font-semibold text-foreground">{serializedPost.author}</p>
-            <p className="text-sm text-muted-foreground mt-2">
-              Expert in sustainable living and organic product development.
+            <p className="text-sm text-muted-foreground mt-1">
+              Sharing traditional Pakistani organic food wisdom, Bilona craft, and natural pantry guidance.
             </p>
           </div>
 
-          {/* Related Posts */}
           {serializedRelated && serializedRelated.length > 0 && (
             <section className="mt-16">
               <h2 className="text-3xl font-bold text-foreground mb-8">Related Articles</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {serializedRelated.map((relatedPost: any) => (
-                  <Link key={relatedPost._id} href={`/blog/${relatedPost.slug}`}>
+                  <Link key={relatedPost._id} href={`/blog/${encodeURIComponent(relatedPost.slug)}`}>
                     <div className="group flex flex-col h-full rounded-lg border border-border/50 overflow-hidden hover:border-primary/30 hover:shadow-md transition-all duration-300">
-                      <div className="relative h-32 bg-muted overflow-hidden">
+                      <div className="relative h-36 bg-muted overflow-hidden">
                         <Image
                           src={relatedPost.image || "/placeholder.svg?height=300&width=400"}
                           alt={relatedPost.title}
@@ -207,20 +215,18 @@ export default async function BlogPostPage({ params }: PageProps) {
           )}
         </article>
 
-        {/* CTA Section */}
         <section className="py-12 border-t border-border/50 bg-muted/20">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 className="text-3xl font-bold text-foreground mb-4">Explore Organic Products</h2>
+            <h2 className="text-3xl font-bold text-foreground mb-4">Explore Pure Desi Pantry Essentials</h2>
             <p className="text-muted-foreground mb-6">
-              Ready to live more sustainably? Check out our curated collection of organic products.
+              Taste fresh Bilona Desi Ghee, raw organic honey, and cold-pressed pantry staples delivered across Pakistan.
             </p>
             <Button asChild size="lg" className="bg-gradient-to-r from-primary to-primary/90">
-              <Link href="/products">Shop Now</Link>
+              <Link href="/products">Shop Pure Products</Link>
             </Button>
           </div>
         </section>
 
-        {/* JSON-LD Structured Data for SEO */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -236,10 +242,10 @@ export default async function BlogPostPage({ params }: PageProps) {
               },
               publisher: {
                 "@type": "Organization",
-                name: "Organic Bazaar",
+                name: SITE_CONFIG.name,
                 logo: {
                   "@type": "ImageObject",
-                  url: "https://organicbazaar.online/logo.png",
+                  url: `${SITE_CONFIG.url}/apple-icon.png`,
                 },
               },
               datePublished: serializedPost.publishedAt,
@@ -250,17 +256,8 @@ export default async function BlogPostPage({ params }: PageProps) {
       </main>
     )
   } catch (error) {
-    console.error("[v0] Error loading blog post:", error)
-    return (
-      <main className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-foreground mb-2">Unable to Load Post</h1>
-          <p className="text-muted-foreground mb-6">Failed to load this post. Please try again later.</p>
-          <Button asChild>
-            <Link href="/blog">Back to Blog</Link>
-          </Button>
-        </div>
-      </main>
-    )
+    unstable_rethrow(error)
+    console.error("Error loading blog post:", error)
+    notFound()
   }
 }

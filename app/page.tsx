@@ -4,29 +4,35 @@ import Image from "next/image"
 import { connectDB } from "@/lib/db/connection"
 import { Collection } from "@/lib/db/models/collection"
 import { Product } from "@/lib/db/models/product"
+import { BlogPost } from "@/lib/db/models/blog"
 import { ProductCard } from "@/components/product-card"
+import { NewsletterSignup } from "@/components/newsletter-signup"
 import { Button } from "@/components/ui/button"
-import { CountdownTimer } from "@/components/countdown-timer"
-import { ArrowRight, Leaf, Package, Truck, Zap } from "lucide-react"
+import { getProductRatingSummaries } from "@/lib/reviews"
+import { SITE_CONFIG } from "@/lib/site-config"
+import { ArrowRight, CheckCircle2, Flame, Leaf, PackageCheck, ShieldCheck, Truck } from "lucide-react"
+
+export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: "Organic Bazaar - Premium 100% Organic Products Online",
+  title: "Organic Bazaar - Pure Pakistani Bilona Desi Ghee & Organic Pantry",
   description:
-    "Discover premium 100% certified organic, sustainably sourced products at Organic Bazaar. Shop wellness, beauty, and lifestyle items for a healthier you and better planet.",
+    "Order 100% pure small-batch Bilona Cow & Buffalo Desi Ghee, raw organic honey, desi eggs, and homemade pantry staples across Pakistan with Cash on Delivery.",
   keywords: [
-    "organic products",
-    "sustainable shopping",
-    "eco-friendly",
-    "natural products",
+    "pure desi ghee pakistan",
+    "bilona desi ghee lahore",
     "organic bazaar",
-    "buy organic online",
-    "certified organic",
+    "cow desi ghee online pakistan",
+    "buffalo desi ghee online",
+    "raw honey pakistan",
   ],
   openGraph: {
-    title: "Organic Bazaar - Premium 100% Organic Products Online",
-    description: "Discover premium 100% certified organic, sustainably sourced products.",
+    title: "Organic Bazaar - Pure Pakistani Bilona Desi Ghee & Organic Pantry",
+    description:
+      "Small-batch Bilona Desi Ghee, raw honey, and natural kitchen staples delivered nationwide across Pakistan.",
     type: "website",
     siteName: "Organic Bazaar",
+    url: SITE_CONFIG.url,
   },
   robots: {
     index: true,
@@ -34,73 +40,117 @@ export const metadata: Metadata = {
   },
 }
 
+const BILONA_STEPS = [
+  {
+    step: "01",
+    title: "Grass-Fed Village Dairy",
+    description:
+      "Fresh, hormone-free milk collected directly from ethically raised local Pakistani cows and buffaloes.",
+    icon: Leaf,
+  },
+  {
+    step: "02",
+    title: "Whole-Curd Fermentation",
+    description:
+      "Milk is slowly simmered and set overnight with natural culture to create rich whole dahi — never commercial cream.",
+    icon: CheckCircle2,
+  },
+  {
+    step: "03",
+    title: "Traditional Bilona Churning",
+    description:
+      "Hand-churned in earthen vessels so smooth makkhan separates gently while preserving healthy vitamins and aroma.",
+    icon: Flame,
+  },
+  {
+    step: "04",
+    title: "Sealed & Leak-Proof Delivery",
+    description:
+      "Slow-clarified in small batches and double-sealed in tamper-evident packaging for safe courier delivery anywhere in Pakistan.",
+    icon: PackageCheck,
+  },
+]
+
 export default async function HomePage() {
   try {
     await connectDB()
 
-    const [collections, featuredProducts] = await Promise.all([
+    const [collections, featuredProducts, latestPosts] = await Promise.all([
       Collection.find().lean(),
       Product.find({ status: "active" }).limit(6).lean(),
+      BlogPost.find({ status: "published" }).sort({ publishedAt: -1 }).limit(3).lean(),
     ])
 
+    const productIds = featuredProducts.map((p: any) => String(p._id))
+    const ratingMap = await getProductRatingSummaries(productIds)
+
     const serialCollections = collections.map((c: any) => ({ ...c, _id: String(c._id) }))
-    const serialFeatured = featuredProducts.map((p: any) => ({
-      ...p,
-      _id: String(p._id),
-      variants: p.variants?.map((v: any) => ({ ...v, _id: String(v._id) })),
+    const serialFeatured = featuredProducts.map((p: any) => {
+      const id = String(p._id)
+      const rating = ratingMap[id] || { averageRating: 0, reviewCount: 0 }
+      return {
+        ...p,
+        _id: id,
+        variants: p.variants?.map((v: any) => ({ ...v, _id: String(v._id) })) || [],
+        averageRating: rating.averageRating,
+        reviewCount: rating.reviewCount,
+      }
+    })
+    const serialPosts = latestPosts.map((post: any) => ({
+      ...post,
+      _id: String(post._id),
     }))
 
     return (
       <main className="bg-background">
-        {/* CHANGE: Added prominent 20% sale banner at the top */}
-        <section className="bg-gradient-to-r from-accent via-accent/90 to-accent/95 text-accent-foreground py-3 sticky top-16 z-40 shadow-sm">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center gap-4 text-center flex-wrap">
-            <div className="flex items-center gap-2">
-              <Zap className="w-4 h-4 flex-shrink-0" />
-              <span className="text-sm font-semibold">Limited Time: Get 20% OFF site-wide</span>
-            </div>
-            <div className="hidden sm:flex items-center gap-2 text-sm">
-              <span className="text-accent-foreground/80">Offer ends on Sunday, Jan 11, 2026</span>
-              {/* <CountdownTimer initialDays={2} initialHours={10} /> */}
-            </div>
+        {/* Announcement Bar */}
+        <section className="bg-primary text-primary-foreground py-2.5 sticky top-16 z-40 shadow-sm">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center gap-3 text-center flex-wrap text-xs sm:text-sm font-medium">
+            <Truck className="w-4 h-4 flex-shrink-0" />
+            <span>
+              FREE Standard Delivery across Pakistan on orders over Rs.1,500 &bull; Cash on Delivery, Easypaisa &amp;
+              JazzCash Available
+            </span>
           </div>
         </section>
 
-        {/* Hero Section - Premium gradient with tighter spacing */}
-        <section className="relative overflow-hidden py-16 md:py-24 lg:py-32">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/3 via-background to-accent/3" />
+        {/* Hero Section */}
+        <section className="relative overflow-hidden py-14 md:py-22 lg:py-28">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-accent/5" />
 
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-              {/* Left: Content - CHANGE: Reduced gaps for tighter layout */}
               <div className="space-y-6">
                 <div className="space-y-3">
                   <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20">
-                    <Leaf className="w-3.5 h-3.5 text-primary" />
-                    <span className="text-xs font-semibold text-primary">100% Certified Organic</span>
+                    <ShieldCheck className="w-3.5 h-3.5 text-primary" />
+                    <span className="text-xs font-semibold text-primary">
+                      100% Pure &bull; Small-Batch Bilona Craft &bull; Nationwide Pakistan
+                    </span>
                   </div>
 
                   <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-balance leading-tight">
-                    <span className="text-foreground">Pure Organic</span>
+                    <span className="text-foreground">Pure Desi Ghee &amp;</span>
                     <br />
                     <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                      Goodness
+                      Khalis Village Pantry
                     </span>
                   </h1>
 
-                  <p className="text-base md:text-lg text-muted-foreground max-w-lg leading-snug">
-                    Sustainably sourced, premium organic products for a healthier you and thriving planet.
+                  <p className="text-base md:text-lg text-muted-foreground max-w-lg leading-relaxed">
+                    Traditional Bilona Cow &amp; Buffalo Desi Ghee, raw wild honey, and wholesome chemical-free staples
+                    prepared in small batches and delivered straight to your kitchen.
                   </p>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                <div className="flex flex-col sm:flex-row gap-3 pt-1">
                   <Button
                     asChild
                     size="lg"
-                    className="bg-gradient-to-r from-accent to-accent/90 hover:shadow-lg hover:scale-105 transition-all duration-300"
+                    className="bg-gradient-to-r from-accent to-accent/90 hover:shadow-lg hover:scale-[1.02] transition-all duration-300"
                   >
                     <Link href="/products" className="group">
-                      Shop Now
+                      Shop Pure Essentials
                       <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
                     </Link>
                   </Button>
@@ -110,60 +160,66 @@ export default async function HomePage() {
                     variant="outline"
                     className="border-primary/30 text-foreground hover:bg-primary/5 transition-colors bg-transparent"
                   >
-                    <Link href="#collections">Explore</Link>
+                    <Link href="#bilona-craft">How We Make It</Link>
                   </Button>
                 </div>
 
-                {/* Trust indicators - CHANGE: Tighter grid layout */}
-                <div className="grid grid-cols-2 gap-4 pt-4 border-t border-border/50">
+                <div className="grid grid-cols-3 gap-4 pt-4 border-t border-border/50">
                   <div>
-                    <div className="text-2xl font-bold text-primary">1000+</div>
-                    <p className="text-xs text-muted-foreground">Happy Customers</p>
+                    <div className="text-lg md:text-xl font-bold text-primary">Bilona</div>
+                    <p className="text-xs text-muted-foreground">Cultured Dahi Method</p>
                   </div>
                   <div>
-                    <div className="text-2xl font-bold text-accent">100%</div>
-                    <p className="text-xs text-muted-foreground">Organic Certified</p>
+                    <div className="text-lg md:text-xl font-bold text-foreground">Zero</div>
+                    <p className="text-xs text-muted-foreground">Palm Oil or Preservatives</p>
+                  </div>
+                  <div>
+                    <div className="text-lg md:text-xl font-bold text-accent">COD</div>
+                    <p className="text-xs text-muted-foreground">Pay at Your Doorstep</p>
                   </div>
                 </div>
               </div>
 
-              {/* Right: Hero Image */}
-              <div className="relative h-72 md:h-80 lg:h-96 rounded-xl overflow-hidden shadow-xl">
+              <div className="relative h-72 md:h-80 lg:h-[420px] rounded-2xl overflow-hidden shadow-xl border border-border/40">
                 <Image
                   src="/landing-page-hero-image.jpg"
-                  alt="Fresh organic products including vegetables, herbs, and mushrooms"
+                  alt="Pure Organic Bazaar Bilona Desi Ghee and natural Pakistani pantry staples"
                   fill
                   className="object-cover"
                   priority
                   sizes="(max-width: 768px) 100vw, 50vw"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/15 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
               </div>
             </div>
           </div>
         </section>
 
-        {/* Value Proposition Section - CHANGE: Reduced padding and gap */}
-        <section className="py-12 md:py-16 bg-muted/20">
+        {/* Value Proposition Strip */}
+        <section className="py-10 md:py-12 bg-muted/25 border-y border-border/40">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="flex gap-3">
                 <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <Leaf className="w-5 h-5 text-primary" />
+                  <ShieldCheck className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-base text-foreground mb-1">100% Organic</h3>
-                  <p className="text-sm text-muted-foreground">Certified organic, pesticide-free products.</p>
+                  <h3 className="font-semibold text-base text-foreground mb-1">100% Unadulterated Purity</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Pure danedar aroma crafted without vanaspati, artificial colors, or synthetic flavors.
+                  </p>
                 </div>
               </div>
 
               <div className="flex gap-3">
                 <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
-                  <Package className="w-5 h-5 text-accent" />
+                  <PackageCheck className="w-5 h-5 text-accent" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-base text-foreground mb-1">Sustainable</h3>
-                  <p className="text-sm text-muted-foreground">Eco-friendly packaging and ethical sourcing.</p>
+                  <h3 className="font-semibold text-base text-foreground mb-1">Leak-Proof Sealed Jars</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Tamper-evident cushioned packaging built for long-distance courier transit across Pakistan.
+                  </p>
                 </div>
               </div>
 
@@ -172,26 +228,28 @@ export default async function HomePage() {
                   <Truck className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-base text-foreground mb-1">Fast Delivery</h3>
-                  <p className="text-sm text-muted-foreground">Free shipping on orders over Rs.1500.</p>
+                  <h3 className="font-semibold text-base text-foreground mb-1">Free Delivery Over Rs.1,500</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Cash on Delivery, Easypaisa, JazzCash &amp; Bank Transfer nationwide.
+                  </p>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Collections Section - CHANGE: Tighter spacing and layout */}
+        {/* Collections Section */}
         <section id="collections" className="py-16 md:py-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12 space-y-3">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20">
-                <span className="text-xs font-semibold text-primary">Collections</span>
+                <span className="text-xs font-semibold text-primary">Categories</span>
               </div>
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground text-balance">
                 Explore Our Collections
               </h2>
               <p className="text-base text-muted-foreground max-w-2xl mx-auto">
-                Carefully curated selections of premium organic products
+                Traditional Pakistani dairy, raw honey, and natural kitchen staples sourced directly from village farms
               </p>
             </div>
 
@@ -199,19 +257,22 @@ export default async function HomePage() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {serialCollections.map((collection: any, i: number) => (
                   <Link key={collection._id} href={`/collections/${collection.slug}`}>
-                    <div className="group cursor-pointer overflow-hidden rounded-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+                    <div className="group cursor-pointer overflow-hidden rounded-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-lg border border-border/40">
                       <div className="relative aspect-video bg-muted overflow-hidden">
                         <Image
-                          src={collection.image || (i === 0 ? "/organic-essentials.png": i === 1 ? "/seasonal-picks.png" : "/best-sellers.png" )}
+                          src={
+                            collection.image ||
+                            (i === 0 ? "/organic-essentials.png" : i === 1 ? "/seasonal-picks.png" : "/best-sellers.png")
+                          }
                           alt={collection.name}
                           fill
                           className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
                           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/20 to-transparent group-hover:from-black/60 transition-colors duration-300 flex items-end justify-start p-5">
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/25 to-transparent group-hover:from-black/70 transition-colors duration-300 flex items-end justify-start p-5">
                           <div>
                             <h3 className="text-lg font-bold text-white text-balance">{collection.name}</h3>
-                            <p className="text-white/70 text-xs mt-1">{collection.description}</p>
+                            <p className="text-white/80 text-xs mt-1 line-clamp-2">{collection.description}</p>
                           </div>
                         </div>
                       </div>
@@ -225,22 +286,22 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Featured Products Section - CHANGE: Tighter spacing */}
+        {/* Featured Products Section */}
         <section className="py-16 md:py-20 bg-muted/15">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12 space-y-3">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-accent/10 border border-accent/20">
-                <span className="text-xs font-semibold text-accent">Featured</span>
+                <span className="text-xs font-semibold text-accent">Fresh Batches</span>
               </div>
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground text-balance">
-                Premium Selection
+                Kitchen Favorites
               </h2>
               <p className="text-base text-muted-foreground max-w-2xl mx-auto">
-                Hand-picked organic products selected for quality and value
+                Order fresh Bilona Desi Ghee, raw organic honey, and pantry essentials with quick doorstep delivery
               </p>
             </div>
 
-            {featuredProducts.length > 0 ? (
+            {serialFeatured.length > 0 ? (
               <>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {serialFeatured.map((product: any) => (
@@ -251,6 +312,8 @@ export default async function HomePage() {
                       slug={product.slug}
                       images={product.images}
                       variants={product.variants}
+                      averageRating={product.averageRating}
+                      reviewCount={product.reviewCount}
                     />
                   ))}
                 </div>
@@ -274,102 +337,138 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Blog Preview Section - CHANGE: Tighter spacing */}
-        <section className="py-16 md:py-20">
+        {/* Traditional Bilona Craft Section */}
+        <section id="bilona-craft" className="py-16 md:py-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12 space-y-3">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20">
-                <span className="text-xs font-semibold text-primary">Insights</span>
+                <span className="text-xs font-semibold text-primary">Our Process</span>
               </div>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground text-balance">
-                Organic Living Guide
+              <h2 className="text-3xl md:text-4xl font-bold text-foreground text-balance">
+                Why Families Trust Our Bilona Craft
               </h2>
               <p className="text-base text-muted-foreground max-w-2xl mx-auto">
-                Expert tips and stories to help you live more sustainably
+                Real Desi Ghee starts with whole milk cultured into dahi — never industrial malai or shortcuts
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {[
-                {
-                  title: "The Benefits of Organic Living",
-                  excerpt: "Discover how switching to organic products improves your health and the environment.",
-                  category: "Wellness",
-                },
-                {
-                  title: "Sustainable Practices for Daily Life",
-                  excerpt: "Simple steps to reduce your carbon footprint and live more sustainably.",
-                  category: "Sustainability",
-                },
-                {
-                  title: "Understanding Organic Certifications",
-                  excerpt: "Learn what certified organic really means and why it matters for your purchases.",
-                  category: "Education",
-                },
-              ].map((article, idx) => (
-                <Link key={idx} href="/blog">
-                  <div className="group cursor-pointer flex flex-col h-full rounded-lg border border-border/50 p-5 hover:border-primary/30 hover:shadow-md transition-all duration-300 hover:bg-card/50">
-                    <div className="inline-flex items-center gap-2 mb-3">
-                      <span className="text-xs font-semibold text-primary uppercase tracking-wider">
-                        {article.category}
-                      </span>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {BILONA_STEPS.map((item) => {
+                const Icon = item.icon
+                return (
+                  <div
+                    key={item.step}
+                    className="rounded-xl border border-border/60 bg-card p-6 space-y-3 hover:border-primary/40 transition-colors"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                        <Icon className="w-5 h-5 text-primary" />
+                      </div>
+                      <span className="text-xs font-bold tracking-wider text-muted-foreground">STEP {item.step}</span>
                     </div>
-                    <h3 className="text-lg font-bold text-foreground mb-2 group-hover:text-primary transition-colors line-clamp-2">
-                      {article.title}
-                    </h3>
-                    <p className="text-sm text-muted-foreground mb-3 flex-grow line-clamp-2">{article.excerpt}</p>
-                    <div className="flex items-center text-primary font-semibold text-xs group-hover:translate-x-1 transition-transform">
-                      Read More <ArrowRight className="w-3 h-3 ml-1.5" />
-                    </div>
+                    <h3 className="font-bold text-lg text-foreground">{item.title}</h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{item.description}</p>
                   </div>
-                </Link>
-              ))}
-            </div>
-
-            <div className="text-center mt-10">
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="border-primary/30 text-foreground hover:bg-primary/5 transition-colors bg-transparent"
-              >
-                <Link href="/blog">All Articles</Link>
-              </Button>
+                )
+              })}
             </div>
           </div>
         </section>
 
-        {/* CTA Section - CHANGE: Tighter padding */}
-        <section className="py-16 md:py-20 bg-gradient-to-r from-primary/95 to-primary rounded-lg max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative z-10 text-center space-y-4 px-4 sm:px-6">
-            <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-primary-foreground text-balance">
-              Join Our Organic Community
+        {/* Live Blog Preview Section */}
+        <section className="py-16 md:py-20 bg-muted/15">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-12 space-y-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20">
+                <span className="text-xs font-semibold text-primary">Journal</span>
+              </div>
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground text-balance">
+                Desi Nutrition &amp; Purity Guides
+              </h2>
+              <p className="text-base text-muted-foreground max-w-2xl mx-auto">
+                Learn how to spot real Desi Ghee, store raw honey, and cook healthier traditional meals
+              </p>
+            </div>
+
+            {serialPosts.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {serialPosts.map((post: any) => (
+                  <Link key={post._id} href={`/blog/${encodeURIComponent(post.slug)}`}>
+                    <article className="group flex flex-col h-full rounded-xl border border-border/50 bg-card overflow-hidden hover:border-primary/40 hover:shadow-md transition-all duration-300">
+                      <div className="relative h-44 bg-muted overflow-hidden">
+                        <Image
+                          src={post.image || "/placeholder.svg?height=300&width=500"}
+                          alt={post.title}
+                          fill
+                          className="object-cover group-hover:scale-105 transition-transform duration-500"
+                          sizes="(max-width: 768px) 100vw, 33vw"
+                        />
+                      </div>
+                      <div className="p-5 flex flex-col flex-grow">
+                        <span className="text-xs font-semibold text-primary uppercase tracking-wider mb-1.5">
+                          {post.category}
+                        </span>
+                        <h3 className="text-lg font-bold text-foreground mb-2 line-clamp-2 group-hover:text-primary transition-colors">
+                          {post.title}
+                        </h3>
+                        <p className="text-sm text-muted-foreground mb-4 flex-grow line-clamp-2">{post.excerpt}</p>
+                        <span className="text-xs font-semibold text-primary inline-flex items-center">
+                          Read Article
+                          <ArrowRight className="w-3.5 h-3.5 ml-1.5 group-hover:translate-x-1 transition-transform" />
+                        </span>
+                      </div>
+                    </article>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center">
+                <Button asChild variant="outline">
+                  <Link href="/blog">Visit Organic Journal</Link>
+                </Button>
+              </div>
+            )}
+
+            {serialPosts.length > 0 && (
+              <div className="text-center mt-10">
+                <Button asChild variant="outline" size="lg">
+                  <Link href="/blog" className="gap-2">
+                    Read All Articles
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </Button>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Newsletter Section */}
+        <section className="py-16 md:py-20 bg-gradient-to-br from-primary/5 via-background to-accent/5">
+          <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-3 text-balance">
+              Get Fresh Batch Alerts &amp; Pantry Tips
             </h2>
-            <p className="text-base text-primary-foreground/90 max-w-xl mx-auto">
-              Get exclusive tips, new releases, and special offers delivered to your inbox.
+            <p className="text-base text-muted-foreground mb-8">
+              Subscribe to hear when fresh small-batch Bilona Desi Ghee, seasonal raw honey, and winter panjiri staples restock.
             </p>
-            <div className="flex flex-col sm:flex-row gap-2 justify-center items-center pt-2">
-              <input
-                type="email"
-                placeholder="Enter your email"
-                className="px-4 py-2.5 rounded-lg bg-primary-foreground text-foreground placeholder:text-muted-foreground flex-1 max-w-sm focus:outline-none focus:ring-2 focus:ring-accent/50 transition-all text-sm"
-              />
-              <Button
-                size="lg"
-                className="bg-accent hover:bg-accent/90 text-accent-foreground w-full sm:w-auto transition-all duration-300"
-              >
-                Subscribe
-              </Button>
+            <div className="max-w-md mx-auto">
+              <NewsletterSignup source="homepage" />
             </div>
           </div>
         </section>
       </main>
     )
   } catch (error) {
-    console.error("[v0] Error loading home page:", error)
+    console.error("Error rendering homepage:", error)
     return (
-      <main className="min-h-screen flex items-center justify-center">
-        <p className="text-destructive">Failed to load page. Please try again later.</p>
+      <main className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center">
+          <h1 className="text-3xl font-bold text-foreground mb-2">Organic Bazaar</h1>
+          <p className="text-muted-foreground mb-6">Unable to load products right now. Please try again shortly.</p>
+          <Button asChild>
+            <Link href="/products">Browse Products</Link>
+          </Button>
+        </div>
       </main>
     )
   }

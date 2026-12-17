@@ -2,12 +2,14 @@ import { connectDB } from "@/lib/db/connection"
 import { BlogPost } from "@/lib/db/models/blog"
 import { type NextRequest, NextResponse } from "next/server"
 
-export async function GET(request: NextRequest, { params }: { params: { slug: string } }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
     await connectDB()
+    const { slug } = await params
+    const decodedSlug = decodeURIComponent(slug)
 
     const post = await BlogPost.findOneAndUpdate(
-      { slug: params.slug, status: "published" },
+      { slug: { $in: [slug, decodedSlug] }, status: "published" },
       { $inc: { views: 1 } },
       {
         new: true,

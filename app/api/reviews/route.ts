@@ -1,72 +1,52 @@
-import { NextResponse } from "next/server";
-import mongoose from "mongoose"; // Import mongoose
-import { connectDB } from "@/lib/db/connection";
-import { Review } from "@/lib/db/models/review";
+import { NextResponse } from "next/server"
+import mongoose from "mongoose"
+import { connectDB } from "@/lib/db/connection"
+import { Review } from "@/lib/db/models/review"
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const { productId, customerName, customerEmail, rating, title, content } =
-      body;
+    const body = await request.json()
+    const { productId, customerName, customerEmail, rating, title, content } = body
 
-    // Validate required fields
-    if (
-      !productId ||
-      !customerName ||
-      !customerEmail ||
-      !rating ||
-      !title ||
-      !content
-    ) {
-      return NextResponse.json(
-        { error: "Missing required fields" },
-        { status: 400 }
-      );
+    if (!productId || !customerName || !customerEmail || !rating || !title || !content) {
+      return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
     }
 
-    // Validate rating is 1-5
+    if (!mongoose.Types.ObjectId.isValid(productId)) {
+      return NextResponse.json({ error: "Invalid product ID" }, { status: 400 })
+    }
+
     if (rating < 1 || rating > 5) {
-      return NextResponse.json(
-        { error: "Rating must be between 1 and 5" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Rating must be between 1 and 5" }, { status: 400 })
     }
 
-    // Validate content lengths
-    if (title.length < 5 || title.length > 200) {
-      return NextResponse.json(
-        { error: "Title must be between 5 and 200 characters" },
-        { status: 400 }
-      );
+    if (title.trim().length < 5 || title.trim().length > 200) {
+      return NextResponse.json({ error: "Title must be between 5 and 200 characters" }, { status: 400 })
     }
 
-    if (content.length < 10 || content.length > 2000) {
-      return NextResponse.json(
-        { error: "Review must be between 10 and 2000 characters" },
-        { status: 400 }
-      );
+    if (content.trim().length < 10 || content.trim().length > 2000) {
+      return NextResponse.json({ error: "Review must be between 10 and 2000 characters" }, { status: 400 })
     }
 
-    await connectDB();
-    debugger;
+    await connectDB()
+
     const review = new Review({
-      productId,
-      customerName,
-      customerEmail,
-      rating,
-      title,
-      content,
+      productId: new mongoose.Types.ObjectId(productId),
+      customerName: customerName.trim(),
+      customerEmail: customerEmail.trim(),
+      rating: Number(rating),
+      title: title.trim(),
+      content: content.trim(),
       verified: false,
-    });
+    })
 
-    await review.save();
+    await review.save()
 
     return NextResponse.json(
       {
-        _id: new mongoose.Schema.Types.ObjectId(review._id),
-        productId: new mongoose.Schema.Types.ObjectId(review.productId),
+        _id: String(review._id),
+        productId: String(review.productId),
         customerName: review.customerName,
-        customerEmail: review.customerEmail,
         rating: review.rating,
         title: review.title,
         content: review.content,
@@ -75,65 +55,73 @@ export async function POST(request: Request) {
         verified: review.verified,
         createdAt: review.createdAt,
       },
-      { status: 201 }
-    );
+      { status: 201 },
+    )
   } catch (error) {
-    console.error("Error creating review:", error);
-    return NextResponse.json(
-      { error: "Failed to create review" },
-      { status: 500 }
-    );
+    console.error("Error creating review:", error)
+    return NextResponse.json({ error: "Failed to create review" }, { status: 500 })
   }
 }
 
 export async function GET(request: Request) {
   try {
-    const { searchParams } = new URL(request.url);
-    const productId = searchParams.get("productId");
-    const sortBy = searchParams.get("sortBy") || "newest";
-    const limit = parseInt(searchParams.get("limit") || "10");
-    const skip = parseInt(searchParams.get("skip") || "0");
+    const { searchParams } = new URL(request.url)
+    const productId = searchParams.get("productId")
+    const sortBy = searchParams.get("sortBy") || "newest"
+    const limit = Math.min(50, Math.max(1, Number.parseInt(searchParams.get("limit") || "10", 10) || 10))
+    const skip = Math.max(0, Number.parseInt(searchParams.get("skip") || "0", 10) || 0)
 
     if (!productId) {
-      return NextResponse.json(
-        { error: "Product ID is required" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Product ID is required" }, { status: 400 })
     }
 
-    await connectDB();
+    if (!mongoose.Types.ObjectId.isValid(productId)) {
+      return NextResponse.json({ reviews: [], total: 0, averageRating: 0 })
+    }
 
-    let sortOptions: Record<string, number> = {};
+    await connectDB()
+
+    let sortOptions: Record<string, 1 | -1> = {}
     switch (sortBy) {
       case "helpful":
-        sortOptions = { helpful: -1, createdAt: -1 };
-        break;
+        sortOptions = { helpful: -1, createdAt: -1 }
+        break
       case "rating-high":
-        sortOptions = { rating: -1, createdAt: -1 };
-        break;
+        sortOptions = { rating: -1, createdAt: -1 }
+        break
       case "rating-low":
-        sortOptions = { rating: 1, createdAt: -1 };
-        break;
+        sortOptions = { rating: 1, createdAt: -1 }
+        break
       case "oldest":
-        sortOptions = { createdAt: 1 };
-        break;
+        sortOptions = { createdAt: 1 }
+        break
       case "newest":
       default:
-        sortOptions = { createdAt: -1 };
+        sortOptions = { createdAt: -1 }
     }
-    const reviews = await Review.find({
-      productId: new mongoose.Types.ObjectId(productId), // Use mongoose.Types.ObjectId
-    })
-      .sort(sortOptions)
-      .limit(limit)
-      .skip(skip)
-      .lean();
 
-    const total = await Review.countDocuments({ productId });
+    const objectId = new mongoose.Types.ObjectId(productId)
+
+    const [reviews, summaryRows] = await Promise.all([
+      Review.find({ productId: objectId }).sort(sortOptions).limit(limit).skip(skip).lean(),
+      Review.aggregate([
+        { $match: { productId: objectId } },
+        {
+          $group: {
+            _id: null,
+            total: { $sum: 1 },
+            averageRating: { $avg: "$rating" },
+          },
+        },
+      ]),
+    ])
+
+    const total = summaryRows[0]?.total || 0
+    const averageRating = summaryRows[0]?.averageRating ? Math.round(summaryRows[0].averageRating * 10) / 10 : 0
 
     const serializedReviews = reviews.map((review: any) => ({
       _id: String(review._id),
-      productId: review.productId,
+      productId: String(review.productId),
       customerName: review.customerName,
       rating: review.rating,
       title: review.title,
@@ -142,27 +130,15 @@ export async function GET(request: Request) {
       notHelpful: review.notHelpful,
       verified: review.verified,
       createdAt: review.createdAt,
-    }));
-
-    // Calculate average rating
-    const avgRating =
-      reviews.length > 0
-        ? (
-            reviews.reduce((sum: number, r: any) => sum + r.rating, 0) /
-            reviews.length
-          ).toFixed(1)
-        : 0;
+    }))
 
     return NextResponse.json({
       reviews: serializedReviews,
       total,
-      averageRating: parseFloat(avgRating as string),
-    });
+      averageRating,
+    })
   } catch (error) {
-    console.error("Error fetching reviews:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch reviews" },
-      { status: 500 }
-    );
+    console.error("Error fetching reviews:", error)
+    return NextResponse.json({ error: "Failed to fetch reviews" }, { status: 500 })
   }
 }
