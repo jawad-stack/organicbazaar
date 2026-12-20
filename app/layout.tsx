@@ -3,11 +3,11 @@ import type { Metadata } from "next"
 import { Geist } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
-import Script from "next/script"
 import Link from "next/link"
 import Image from "next/image"
 import { MessageCircle } from "lucide-react"
 import { CartIcon } from "@/components/cart-icon"
+import { GoogleAdsDeferred } from "@/components/google-ads-deferred"
 import { MobileNav } from "@/components/mobile-nav"
 import { NewsletterSignup } from "@/components/newsletter-signup"
 import { WhatsAppWidget } from "@/components/whatsapp-widget"
@@ -112,15 +112,6 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
         />
-        <Script src="https://www.googletagmanager.com/gtag/js?id=AW-17816832290" strategy="lazyOnload" />
-        <Script id="google-ads" strategy="lazyOnload">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'AW-17816832290');
-          `}
-        </Script>
       </head>
       <body className={`${geist.className} font-sans antialiased`} suppressHydrationWarning>
         <header className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/75 border-b border-border/50">
@@ -351,6 +342,7 @@ export default function RootLayout({
         </footer>
 
         <WhatsAppWidget />
+        <GoogleAdsDeferred />
         <Analytics />
         <SpeedInsights />
       </body>

@@ -55,7 +55,13 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   useEffect(() => {
-    setHydrated(true)
+    const hydrateRest = () => setHydrated(true)
+    window.addEventListener("pointerdown", hydrateRest, { once: true, passive: true })
+    const timer = window.setTimeout(hydrateRest, 1800)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener("pointerdown", hydrateRest)
+    }
   }, [])
 
   const onSelect = useCallback(() => {
@@ -137,7 +143,8 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
                       priority={isFirstSlide}
                       fetchPriority={isFirstSlide ? "high" : "low"}
                       loading={isFirstSlide ? "eager" : "lazy"}
-                      quality={78}
+                      decoding={isFirstSlide ? "sync" : "async"}
+                      quality={72}
                       sizes="100vw"
                       className={`object-cover object-center transition-transform duration-[2500ms] ease-out ${
                         selectedIndex === idx ? "scale-100" : "scale-105"
