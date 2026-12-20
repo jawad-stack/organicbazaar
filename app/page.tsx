@@ -6,8 +6,10 @@ import { Collection } from "@/lib/db/models/collection"
 import { Product } from "@/lib/db/models/product"
 import { BlogPost } from "@/lib/db/models/blog"
 import { ProductCard } from "@/components/product-card"
+import { HeroCarousel, type HeroSlide } from "@/components/hero-carousel"
 import { NewsletterSignup } from "@/components/newsletter-signup"
 import { Button } from "@/components/ui/button"
+import { cleanDisplayTitle } from "@/lib/format"
 import { getProductRatingSummaries } from "@/lib/reviews"
 import { generateFAQSchema } from "@/lib/seo/structured-data"
 import { getWhatsAppUrl, SITE_CONFIG } from "@/lib/site-config"
@@ -115,12 +117,13 @@ export default async function HomePage() {
   try {
     await connectDB()
 
-    const [collections, featuredProducts, latestPosts] = await Promise.all([
+    const [collections, allActiveProducts, latestPosts] = await Promise.all([
       Collection.find().lean(),
-      Product.find({ status: "active" }).limit(6).lean(),
+      Product.find({ status: "active" }).lean(),
       BlogPost.find({ status: "published" }).sort({ publishedAt: -1 }).limit(3).lean(),
     ])
 
+    const featuredProducts = allActiveProducts.slice(0, 6)
     const productIds = featuredProducts.map((p: any) => String(p._id))
     const ratingMap = await getProductRatingSummaries(productIds)
 
@@ -141,6 +144,114 @@ export default async function HomePage() {
       _id: String(post._id),
     }))
 
+    const findCatalogMatch = (slugPrefix: string, fallback: { name: string; pack: string; price: number; slug: string }) => {
+      const match = (allActiveProducts as any[]).find(
+        (p) => typeof p.slug === "string" && (p.slug === slugPrefix || p.slug.startsWith(slugPrefix)),
+      )
+      if (!match) return { ...fallback, sku: undefined }
+      const defaultVariant =
+        match.variants?.find((v: any) => (v.stock ?? 0) > 0) || match.variants?.[0]
+      return {
+        name: cleanDisplayTitle(match.name) || fallback.name,
+        pack: defaultVariant?.name || fallback.pack,
+        price: Number(defaultVariant?.price || fallback.price),
+        slug: match.slug,
+        sku: defaultVariant?.sku,
+      }
+    }
+
+    const gheeProduct = findCatalogMatch("organic-desi-ghee", {
+      name: "Pure Desi Buffalo Cow Ghee",
+      pack: "500g",
+      price: 1500,
+      slug: "organic-desi-ghee",
+    })
+    const honeyProduct = findCatalogMatch("organic-honey", {
+      name: "Pure Raw Organic Honey",
+      pack: "500g",
+      price: 1600,
+      slug: "organic-honey",
+    })
+    const eggsProduct = findCatalogMatch("desi-eggs", {
+      name: "Farm-Fresh Organic Desi Eggs",
+      pack: "12 Eggs",
+      price: 750,
+      slug: "desi-eggs-desi-andy-organic",
+    })
+    const pinniProduct = findCatalogMatch("organic-desi-pinni", {
+      name: "Desi Ghee Dry-Fruit Pinni",
+      pack: "500g",
+      price: 1850,
+      slug: "organic-desi-pinni-with-pure-desi-ghee--handmade-energy-laddoos-with-dry-fruits--makhana",
+    })
+
+    const heroSlides: HeroSlide[] = [
+      {
+        id: "bilona-ghee",
+        badge: "100% Pure Bilona Craft • Grass-Fed Dairy",
+        title: "Pure Danedar",
+        highlight: "Bilona Desi Ghee",
+        subtitle:
+          "Whole grass-fed milk cultured into dahi, hand-churned into butter, and slow-simmered in small batches — zero palm oil or artificial essence.",
+        image: "/hero/bilona-ghee.jpg",
+        imageAlt: "Golden danedar Bilona Cow Desi Ghee in a glass jar with wooden bilona churner",
+        ctaHref: `/products/${encodeURIComponent(gheeProduct.slug)}`,
+        ctaLabel: "Explore Desi Ghee",
+        featuredProduct: {
+          ...gheeProduct,
+          note: "Rich danedar texture & traditional aroma, double-sealed for leak-proof Pakistan delivery.",
+        },
+      },
+      {
+        id: "raw-honey",
+        badge: "Unheated & Unfiltered • Wild Harvest",
+        title: "Pure Golden",
+        highlight: "Raw Organic Honey",
+        subtitle:
+          "Sourced directly from seasonal flower valleys with intact natural enzymes, pollen, and rich taste — never boiled or sugar-stretched.",
+        image: "/hero/raw-honey.jpg",
+        imageAlt: "Pure raw golden honey dripping from a wooden dipper beside honeycomb and wildflowers",
+        ctaHref: `/products/${encodeURIComponent(honeyProduct.slug)}`,
+        ctaLabel: "Explore Raw Honey",
+        featuredProduct: {
+          ...honeyProduct,
+          note: "100% raw harvest packed fresh in food-grade jars for daily immunity & wellness.",
+        },
+      },
+      {
+        id: "desi-pantry",
+        badge: "Farm-Fresh Eggs, Chakki Atta & Achaar",
+        title: "Wholesome",
+        highlight: "Village Pantry Staples",
+        subtitle:
+          "Free-range Desi Eggs, stone-ground wheat & corn atta, high-curcumin turmeric, and homemade olive achaar for cleaner everyday Pakistani cooking.",
+        image: "/hero/desi-pantry.jpg",
+        imageAlt: "Free-range desi eggs, stone-ground chakki flour, golden turmeric, and homemade olive achaar",
+        ctaHref: "/products",
+        ctaLabel: "Browse Full Pantry",
+        featuredProduct: {
+          ...eggsProduct,
+          note: "Collected fresh from pasture-raised hens and chemical-free small village mills.",
+        },
+      },
+      {
+        id: "desi-pinni",
+        badge: "Handmade Small Batches • Desi Ghee Roasted",
+        title: "Artisan Dry-Fruit",
+        highlight: "Desi Ghee Pinni",
+        subtitle:
+          "Prepared with our own Bilona Desi Ghee, roasted almonds, pistachios, and crisp makhana — nourishing winter & family strength in every bite.",
+        image: "/hero/desi-pinni.jpg",
+        imageAlt: "Handmade Pakistani Desi Ghee Pinni laddoos with pistachios and makhana beside desi ghee jars",
+        ctaHref: `/products/${encodeURIComponent(pinniProduct.slug)}`,
+        ctaLabel: "Shop Desi Pinni",
+        featuredProduct: {
+          ...pinniProduct,
+          note: "Freshly hand-rolled in pure Desi Ghee with premium dry fruits & zero refined oil.",
+        },
+      },
+    ]
+
     return (
       <main className="bg-background">
         {/* Announcement Bar */}
@@ -157,88 +268,8 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Hero Section */}
-        <section className="relative overflow-hidden py-14 md:py-20 lg:py-26">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-accent/5" />
-
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-              <div className="space-y-6">
-                <div className="space-y-3">
-                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20">
-                    <ShieldCheck className="w-3.5 h-3.5 text-primary" />
-                    <span className="text-xs font-semibold text-primary">
-                      100% Pure &bull; Small-Batch Bilona Craft &bull; WhatsApp Orders
-                    </span>
-                  </div>
-
-                  <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-balance leading-tight">
-                    <span className="text-foreground">Pure Desi Ghee &amp;</span>
-                    <br />
-                    <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                      Khalis Village Pantry
-                    </span>
-                  </h1>
-
-                  <p className="text-base md:text-lg text-muted-foreground max-w-lg leading-relaxed">
-                    Traditional Bilona Cow &amp; Buffalo Desi Ghee, raw wild honey, and wholesome chemical-free staples.
-                    Tap Order on any product to send complete details straight to WhatsApp{" "}
-                    <span className="font-semibold text-foreground">{SITE_CONFIG.whatsappDisplay}</span>.
-                  </p>
-                </div>
-
-                <div className="flex flex-col sm:flex-row gap-3 pt-1">
-                  <Button
-                    asChild
-                    size="lg"
-                    className="bg-gradient-to-r from-primary to-primary/90 hover:shadow-lg hover:scale-[1.02] transition-all duration-300"
-                  >
-                    <Link href="/products" className="group">
-                      Browse Products
-                      <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-                    </Link>
-                  </Button>
-                  <a
-                    href={whatsappOrderUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-md bg-[#16a34a] hover:bg-[#15803d] text-white px-6 py-2.5 text-sm font-semibold shadow-sm hover:shadow transition-all"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    Order on WhatsApp
-                  </a>
-                </div>
-
-                <div className="grid grid-cols-3 gap-4 pt-4 border-t border-border/50">
-                  <div>
-                    <div className="text-lg md:text-xl font-bold text-primary">Bilona</div>
-                    <p className="text-xs text-muted-foreground">Cultured Dahi Method</p>
-                  </div>
-                  <div>
-                    <div className="text-lg md:text-xl font-bold text-foreground">Zero</div>
-                    <p className="text-xs text-muted-foreground">Palm Oil or Preservatives</p>
-                  </div>
-                  <div>
-                    <div className="text-lg md:text-xl font-bold text-[#16a34a]">1-Tap</div>
-                    <p className="text-xs text-muted-foreground">WhatsApp Ordering</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="relative h-72 md:h-80 lg:h-[420px] rounded-2xl overflow-hidden shadow-xl border border-border/40">
-                <Image
-                  src="/landing-page-hero-image.jpg"
-                  alt="Pure Organic Bazaar Bilona Desi Ghee and natural Pakistani pantry staples"
-                  fill
-                  className="object-cover"
-                  priority
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* Advanced Multi-Screen Hero Showcase Carousel */}
+        <HeroCarousel slides={heroSlides} />
 
         {/* Value Proposition Strip */}
         <section className="py-10 md:py-12 bg-muted/25 border-y border-border/40">
