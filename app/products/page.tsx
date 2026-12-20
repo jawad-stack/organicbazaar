@@ -9,7 +9,7 @@ import { getProductRatingSummaries } from "@/lib/reviews"
 import { generateBreadcrumbSchema } from "@/lib/seo/structured-data"
 import { SITE_CONFIG } from "@/lib/site-config"
 
-export const dynamic = "force-dynamic"
+export const revalidate = 120
 
 export const metadata: Metadata = {
   title: "Shop All Pure Desi & Organic Products | Organic Bazaar Pakistan",
@@ -38,18 +38,13 @@ export const metadata: Metadata = {
   },
 }
 
-interface ProductsPageProps {
-  searchParams: Promise<{ q?: string; collection?: string }>
-}
-
-export default async function ProductsPage({ searchParams }: ProductsPageProps) {
-  const { q = "", collection = "" } = await searchParams
+export default async function ProductsPage() {
   const baseUrl = SITE_CONFIG.url.replace(/\/$/, "")
 
   try {
     await connectDB()
     const [products, collections] = await Promise.all([
-      Product.find({ status: "active" }).lean(),
+      Product.find({ status: "active" }, "name slug description images variants collections").lean(),
       Collection.find({}, "name slug").lean(),
     ])
 
@@ -83,10 +78,6 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       name: c.name,
       slug: c.slug,
     }))
-
-    const matchedCollection = collection
-      ? serializedCollections.find((c) => c.slug === collection || c._id === collection)?._id || "all"
-      : "all"
 
     const breadcrumbSchema = generateBreadcrumbSchema([
       { name: "Home", path: "/" },
@@ -138,8 +129,6 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           <ProductsCatalog
             products={serializedProducts}
             collections={serializedCollections}
-            initialSearch={q}
-            initialCollection={matchedCollection}
           />
         </section>
 

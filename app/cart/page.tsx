@@ -154,7 +154,7 @@ export default function CartPage() {
                 href={directWhatsAppOrderUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white px-5 py-3 text-base font-semibold shadow-sm transition-colors"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#15803d] hover:bg-[#166534] text-white px-5 py-3 text-base font-semibold shadow-sm transition-colors"
               >
                 <MessageCircle className="w-5 h-5" />
                 Order Now on WhatsApp

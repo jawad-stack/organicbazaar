@@ -51,7 +51,12 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
+  const [hydrated, setHydrated] = useState(false)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  useEffect(() => {
+    setHydrated(true)
+  }, [])
 
   const onSelect = useCallback(() => {
     if (!emblaApi) return
@@ -124,16 +129,21 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
                   className="relative flex-[0_0_100%] min-w-0 min-h-[460px] sm:min-h-[500px] md:min-h-[540px] lg:min-h-[580px] flex items-end md:items-center"
                 >
                   {/* Background Visual */}
-                  <Image
-                    src={slide.image}
-                    alt={slide.imageAlt}
-                    fill
-                    priority={isFirstSlide}
-                    sizes="100vw"
-                    className={`object-cover object-center transition-transform duration-[2500ms] ease-out ${
-                      selectedIndex === idx ? "scale-100" : "scale-105"
-                    }`}
-                  />
+                  {(isFirstSlide || hydrated) && (
+                    <Image
+                      src={slide.image}
+                      alt={slide.imageAlt}
+                      fill
+                      priority={isFirstSlide}
+                      fetchPriority={isFirstSlide ? "high" : "low"}
+                      loading={isFirstSlide ? "eager" : "lazy"}
+                      quality={78}
+                      sizes="100vw"
+                      className={`object-cover object-center transition-transform duration-[2500ms] ease-out ${
+                        selectedIndex === idx ? "scale-100" : "scale-105"
+                      }`}
+                    />
+                  )}
 
                   {/* Adaptive Multi-Screen Scrims for Contrast */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/20 md:bg-gradient-to-r md:from-black/80 md:via-black/50 md:to-black/20" />
@@ -171,7 +181,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
                             href={whatsappUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white px-6 py-3 text-sm sm:text-base font-semibold shadow-lg hover:scale-[1.01] transition-all"
+                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#15803d] hover:bg-[#166534] text-white px-6 py-3 text-sm sm:text-base font-semibold shadow-lg hover:scale-[1.01] transition-all"
                           >
                             <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5" />
                             Order on WhatsApp &bull; {formatCurrency(slide.featuredProduct.price)}
@@ -229,7 +239,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
                               href={whatsappUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white px-3 py-2.5 text-xs font-semibold transition-colors"
+                              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#15803d] hover:bg-[#166534] text-white px-3 py-2.5 text-xs font-semibold transition-colors"
                             >
                               <MessageCircle className="w-3.5 h-3.5" />
                               Order Now
@@ -316,19 +326,23 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
               })}
             </div>
 
-            {/* Mobile Compact Controls & Dots */}
-            <div className="flex sm:hidden items-center justify-between w-full gap-3">
-              <div className="flex items-center gap-1.5">
+            {/* Mobile Compact Controls & Dots (min 28px touch targets) */}
+            <div className="flex sm:hidden items-center justify-between w-full gap-2">
+              <div className="flex items-center gap-0.5">
                 {slides.map((slide, idx) => (
                   <button
                     key={slide.id}
                     type="button"
                     onClick={() => scrollTo(idx)}
                     aria-label={`Go to slide ${idx + 1}: ${slide.featuredProduct.name}`}
-                    className={`h-2 rounded-full transition-all ${
-                      selectedIndex === idx ? "w-7 bg-primary" : "w-2 bg-muted-foreground/35"
-                    }`}
-                  />
+                    className="min-w-7 min-h-7 flex items-center justify-center p-1.5"
+                  >
+                    <span
+                      className={`h-2 rounded-full transition-all block ${
+                        selectedIndex === idx ? "w-6 bg-primary" : "w-2 bg-muted-foreground/45"
+                      }`}
+                    />
+                  </button>
                 ))}
               </div>
               <div className="flex items-center gap-1.5">
@@ -336,7 +350,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
                   type="button"
                   onClick={scrollPrev}
                   aria-label="Previous slide"
-                  className="p-1.5 rounded-lg border border-border/60 text-foreground hover:bg-muted"
+                  className="min-w-8 min-h-8 flex items-center justify-center p-1.5 rounded-lg border border-border/60 text-foreground hover:bg-muted"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -344,7 +358,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
                   type="button"
                   onClick={scrollNext}
                   aria-label="Next slide"
-                  className="p-1.5 rounded-lg border border-border/60 text-foreground hover:bg-muted"
+                  className="min-w-8 min-h-8 flex items-center justify-center p-1.5 rounded-lg border border-border/60 text-foreground hover:bg-muted"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>

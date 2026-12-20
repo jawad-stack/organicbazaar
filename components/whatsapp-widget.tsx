@@ -15,7 +15,7 @@ export function WhatsAppWidget() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Order on WhatsApp (${SITE_CONFIG.whatsappDisplay})`}
-        className="flex items-center gap-2 rounded-full bg-[#16a34a] hover:bg-[#15803d] px-4 py-3 text-sm font-semibold text-white shadow-lg hover:scale-105 transition-all border border-white/20"
+        className="flex items-center gap-2 rounded-full bg-[#15803d] hover:bg-[#166534] px-4 py-3 text-sm font-semibold text-white shadow-lg hover:scale-105 transition-all border border-white/20"
       >
         <MessageCircle className="w-5 h-5" />
         <span className="hidden sm:inline">Order on WhatsApp</span>

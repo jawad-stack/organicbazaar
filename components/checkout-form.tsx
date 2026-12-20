@@ -238,7 +238,7 @@ export function CheckoutForm() {
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white px-6 py-4 text-base font-semibold shadow-md transition-colors"
+        className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#15803d] hover:bg-[#166534] text-white px-6 py-4 text-base font-semibold shadow-md transition-colors"
       >
         <MessageCircle className="w-5 h-5" />
         Order on WhatsApp ({formatCurrency(total)}) &rarr; {SITE_CONFIG.whatsappDisplay}

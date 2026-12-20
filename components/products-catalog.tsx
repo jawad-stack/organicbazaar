@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Search } from "lucide-react"
 import { ProductCard } from "@/components/product-card"
 import { Button } from "@/components/ui/button"
@@ -48,6 +48,18 @@ export function ProductsCatalog({
   const [search, setSearch] = useState(initialSearch)
   const [selectedCollection, setSelectedCollection] = useState<string>(initialCollection)
   const [sortBy, setSortBy] = useState<SortOption>("featured")
+
+  useEffect(() => {
+    if (typeof window === "undefined") return
+    const params = new URLSearchParams(window.location.search)
+    const urlQuery = params.get("q")
+    const urlCollection = params.get("collection")
+    if (urlQuery) setSearch(urlQuery)
+    if (urlCollection) {
+      const matched = collections.find((c) => c.slug === urlCollection || c._id === urlCollection)
+      if (matched) setSelectedCollection(matched._id)
+    }
+  }, [collections])
 
   const filteredProducts = useMemo(() => {
     const query = search.trim().toLowerCase()

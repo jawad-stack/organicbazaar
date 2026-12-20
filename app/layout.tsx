@@ -1,6 +1,6 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
+import { Geist } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import Script from "next/script"
@@ -15,8 +15,7 @@ import { getWhatsAppUrl, SITE_CONFIG } from "@/lib/site-config"
 import { generateOrganizationSchema, generateWebsiteSchema } from "@/lib/seo/structured-data"
 import "./globals.css"
 
-const _geist = Geist({ subsets: ["latin"] })
-const _geistMono = Geist_Mono({ subsets: ["latin"] })
+const geist = Geist({ subsets: ["latin"], display: "swap" })
 
 export const metadata: Metadata = {
   title: "Organic Bazaar - Pure Pakistani Bilona Desi Ghee & Organic Pantry",
@@ -100,6 +99,8 @@ export default function RootLayout({
   return (
     <html lang="en-PK" suppressHydrationWarning>
       <head>
+        <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://res.cloudinary.com" />
         <meta name="theme-color" content="#6b9a7a" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -111,8 +112,8 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
         />
-        <Script src="https://www.googletagmanager.com/gtag/js?id=AW-17816832290" strategy="afterInteractive" />
-        <Script id="google-ads" strategy="afterInteractive">
+        <Script src="https://www.googletagmanager.com/gtag/js?id=AW-17816832290" strategy="lazyOnload" />
+        <Script id="google-ads" strategy="lazyOnload">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
@@ -121,7 +122,7 @@ export default function RootLayout({
           `}
         </Script>
       </head>
-      <body className={`font-sans antialiased`} suppressHydrationWarning>
+      <body className={`${geist.className} font-sans antialiased`} suppressHydrationWarning>
         <header className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/75 border-b border-border/50">
           <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             <Link href="/" className="flex items-center gap-2.5 hover:opacity-90 transition-opacity duration-200">
@@ -174,7 +175,7 @@ export default function RootLayout({
                 href={headerWhatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#16a34a] hover:bg-[#15803d] text-white px-3.5 py-1.5 text-xs font-semibold shadow-xs transition-colors"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#15803d] hover:bg-[#166534] text-white px-3.5 py-1.5 text-xs font-semibold shadow-xs transition-colors"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
                 {SITE_CONFIG.whatsappDisplay}
@@ -204,7 +205,7 @@ export default function RootLayout({
                   href={headerWhatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#16a34a] hover:underline"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#15803d] hover:underline"
                 >
                   <MessageCircle className="w-4 h-4" />
                   WhatsApp: {SITE_CONFIG.whatsappDisplay}
@@ -238,7 +239,7 @@ export default function RootLayout({
               </div>
 
               <div>
-                <h4 className="font-semibold text-foreground mb-4 text-sm uppercase tracking-wide">Shop</h4>
+                <p className="font-semibold text-foreground mb-4 text-sm uppercase tracking-wide">Shop</p>
                 <ul className="space-y-2.5 text-sm">
                   <li>
                     <Link href="/products" className="text-muted-foreground hover:text-primary transition-colors">
@@ -264,7 +265,7 @@ export default function RootLayout({
               </div>
 
               <div>
-                <h4 className="font-semibold text-foreground mb-4 text-sm uppercase tracking-wide">Support</h4>
+                <p className="font-semibold text-foreground mb-4 text-sm uppercase tracking-wide">Support</p>
                 <ul className="space-y-2.5 text-sm">
                   <li>
                     <Link href="/faq" className="text-muted-foreground hover:text-primary transition-colors">
@@ -296,7 +297,7 @@ export default function RootLayout({
               </div>
 
               <div>
-                <h4 className="font-semibold text-foreground mb-4 text-sm uppercase tracking-wide">Company</h4>
+                <p className="font-semibold text-foreground mb-4 text-sm uppercase tracking-wide">Company</p>
                 <ul className="space-y-2.5 text-sm">
                   <li>
                     <Link href="/privacy-policy" className="text-muted-foreground hover:text-primary transition-colors">
@@ -322,7 +323,7 @@ export default function RootLayout({
               </div>
 
               <div>
-                <h4 className="font-semibold text-foreground mb-4 text-sm uppercase tracking-wide">Newsletter</h4>
+                <p className="font-semibold text-foreground mb-4 text-sm uppercase tracking-wide">Newsletter</p>
                 <p className="text-sm text-muted-foreground mb-3">
                   Get fresh batch alerts, Bilona recipes, and seasonal pantry offers.
                 </p>

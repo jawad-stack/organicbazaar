@@ -10,6 +10,8 @@ import { getProductRatingSummaries } from "@/lib/reviews"
 import { generateBreadcrumbSchema, generateCollectionSchema } from "@/lib/seo/structured-data"
 import { SITE_CONFIG } from "@/lib/site-config"
 
+export const revalidate = 120
+
 interface PageProps {
   params: Promise<{ slug: string }>
 }

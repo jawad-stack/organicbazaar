@@ -162,7 +162,7 @@ export function ProductPurchasePanel({
             href={whatsappOrderHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white px-5 py-3.5 text-base font-semibold shadow-sm hover:shadow transition-all"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#15803d] hover:bg-[#166534] text-white px-5 py-3.5 text-base font-semibold shadow-sm hover:shadow transition-all"
           >
             <MessageCircle className="w-5 h-5" />
             Order on WhatsApp ({formatCurrency(itemSubtotal + estimatedShipping)})

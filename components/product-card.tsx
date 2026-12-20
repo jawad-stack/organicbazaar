@@ -193,7 +193,7 @@ export function ProductCard({
                 href={whatsappOrderUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white px-3 py-2 text-xs font-semibold shadow-xs transition-colors"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#15803d] hover:bg-[#166534] text-white px-3 py-2 text-xs font-semibold shadow-xs transition-colors"
               >
                 <MessageCircle className="w-3.5 h-3.5 flex-shrink-0" />
                 Order on WhatsApp

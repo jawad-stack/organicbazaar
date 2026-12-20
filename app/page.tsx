@@ -25,7 +25,7 @@ import {
   Truck,
 } from "lucide-react"
 
-export const dynamic = "force-dynamic"
+export const revalidate = 120
 
 export const metadata: Metadata = {
   title: "Organic Bazaar - Pure Pakistani Bilona Desi Ghee & Organic Pantry",
@@ -118,9 +118,12 @@ export default async function HomePage() {
     await connectDB()
 
     const [collections, allActiveProducts, latestPosts] = await Promise.all([
-      Collection.find().lean(),
-      Product.find({ status: "active" }).lean(),
-      BlogPost.find({ status: "published" }).sort({ publishedAt: -1 }).limit(3).lean(),
+      Collection.find({}, "name slug description image").lean(),
+      Product.find({ status: "active" }, "name slug images variants").lean(),
+      BlogPost.find({ status: "published" }, "title slug excerpt category image publishedAt")
+        .sort({ publishedAt: -1 })
+        .limit(3)
+        .lean(),
     ])
 
     const featuredProducts = allActiveProducts.slice(0, 6)
@@ -366,8 +369,8 @@ export default async function HomePage() {
         <section className="py-16 md:py-20 bg-muted/15">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12 space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-accent/10 border border-accent/20">
-                <span className="text-xs font-semibold text-accent">Fresh Batches</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-accent/15 border border-accent/30">
+                <span className="text-xs font-semibold text-[#9a3412]">Fresh Batches</span>
               </div>
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground text-balance">
                 Kitchen Favorites

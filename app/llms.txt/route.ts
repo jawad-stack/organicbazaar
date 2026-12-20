@@ -6,7 +6,7 @@ import { BlogPost } from "@/lib/db/models/blog"
 import { cleanDisplayTitle, formatCurrency } from "@/lib/format"
 import { SITE_CONFIG } from "@/lib/site-config"
 
-export const dynamic = "force-dynamic"
+export const revalidate = 300
 
 export async function GET() {
   const baseUrl = SITE_CONFIG.url.replace(/\/$/, "")

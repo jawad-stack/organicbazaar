@@ -66,7 +66,7 @@ export function MobileNav() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => setOpen(false)}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-[#16a34a] hover:bg-[#15803d] text-white px-4 py-2.5 text-sm font-semibold transition-colors"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-[#15803d] hover:bg-[#166534] text-white px-4 py-2.5 text-sm font-semibold transition-colors"
           >
             <MessageCircle className="w-4 h-4" />
             WhatsApp {SITE_CONFIG.whatsappDisplay}

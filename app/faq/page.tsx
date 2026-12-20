@@ -93,7 +93,7 @@ export default function FAQPage() {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center rounded-md bg-[#16a34a] hover:bg-[#15803d] text-white px-6 py-2.5 text-sm font-semibold transition-colors"
+                className="inline-flex items-center justify-center rounded-md bg-[#15803d] hover:bg-[#166534] text-white px-6 py-2.5 text-sm font-semibold transition-colors"
               >
                 Chat on WhatsApp
               </a>

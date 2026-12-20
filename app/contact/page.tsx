@@ -43,8 +43,8 @@ export default function ContactPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
             <Card className="p-6 border-border/50 text-center space-y-3">
-              <div className="w-12 h-12 rounded-lg bg-[#16a34a]/10 flex items-center justify-center mx-auto">
-                <MessageCircle className="w-6 h-6 text-[#16a34a]" />
+              <div className="w-12 h-12 rounded-lg bg-[#15803d]/10 flex items-center justify-center mx-auto">
+                <MessageCircle className="w-6 h-6 text-[#15803d]" />
               </div>
               <h3 className="text-lg font-bold text-foreground">WhatsApp Ordering &amp; Support</h3>
               <p className="text-sm text-muted-foreground font-semibold text-foreground">
@@ -55,7 +55,7 @@ export default function ContactPage() {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#16a34a] hover:bg-[#15803d] text-white px-4 py-2 text-xs font-semibold transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#15803d] hover:bg-[#166534] text-white px-4 py-2 text-xs font-semibold transition-colors"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
                 Chat on WhatsApp

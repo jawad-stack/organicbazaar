@@ -13,6 +13,8 @@ import { generateBreadcrumbSchema, generateFAQSchema, generateProductSchema } fr
 import { SITE_CONFIG } from "@/lib/site-config"
 import { Check, Leaf, Package, ShieldCheck, Truck } from "lucide-react"
 
+export const revalidate = 120
+
 interface PageProps {
   params: Promise<{ slug: string }>
 }
