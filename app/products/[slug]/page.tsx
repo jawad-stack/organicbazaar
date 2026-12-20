@@ -166,6 +166,7 @@ export default async function ProductPage({ params }: PageProps) {
               <ProductPurchasePanel
                 productId={product._id}
                 productName={product.displayName}
+                productSlug={product.slug}
                 variants={product.variants}
               />
 
@@ -173,13 +174,13 @@ export default async function ProductPage({ params }: PageProps) {
                 <div className="flex items-start gap-3">
                   <ShieldCheck className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
                   <span className="text-sm text-muted-foreground">
-                    100% Pure & Unadulterated - Zero palm oil, vanaspati, or synthetic preservatives
+                    100% Pure &amp; Unadulterated - Zero palm oil, vanaspati, or synthetic preservatives
                   </span>
                 </div>
                 <div className="flex items-start gap-3">
                   <Check className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
                   <span className="text-sm text-muted-foreground">
-                    Cash on Delivery, Easypaisa / JazzCash & Bank Transfer available across Pakistan
+                    Instant WhatsApp ordering ({SITE_CONFIG.whatsappDisplay}) — complete order sent in one tap
                   </span>
                 </div>
                 <div className="flex items-start gap-3">

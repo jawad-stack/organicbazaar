@@ -1,18 +1,19 @@
 import type { Metadata } from "next"
-import { Mail, MapPin, MessageCircle, Clock } from "lucide-react"
+import { Mail, MapPin, MessageCircle } from "lucide-react"
 import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { ContactForm } from "@/components/contact-form"
 import { getWhatsAppUrl, SITE_CONFIG } from "@/lib/site-config"
 
 export const metadata: Metadata = {
   title: "Contact Us | Organic Bazaar Pakistan",
   description:
-    "Reach Organic Bazaar customer support in Pakistan for Desi Ghee orders, delivery tracking, bulk requests, or purity questions.",
+    "Order directly on WhatsApp (+92 337 5867343) or reach Organic Bazaar support in Pakistan for Desi Ghee, raw honey, and delivery questions.",
 }
 
 export default function ContactPage() {
-  const whatsappUrl = getWhatsAppUrl("Assalam-o-Alaikum Organic Bazaar! I need help with an order.")
+  const whatsappUrl = getWhatsAppUrl(
+    `Assalam-o-Alaikum ${SITE_CONFIG.name}! I need help with a product or order.`,
+  )
 
   return (
     <main className="bg-background">
@@ -21,7 +22,8 @@ export default function ContactPage() {
           <div className="text-center space-y-4">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground text-balance">Get in Touch</h1>
             <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-              Have questions about our Bilona Desi Ghee, raw honey, or Cash on Delivery orders across Pakistan? We are happy to help.
+              Order directly or message us on WhatsApp at{" "}
+              <span className="font-semibold text-foreground">{SITE_CONFIG.whatsappDisplay}</span> for fast help across Pakistan.
             </p>
           </div>
         </div>
@@ -31,40 +33,37 @@ export default function ContactPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
             <Card className="p-6 border-border/50 text-center space-y-3">
+              <div className="w-12 h-12 rounded-lg bg-[#16a34a]/10 flex items-center justify-center mx-auto">
+                <MessageCircle className="w-6 h-6 text-[#16a34a]" />
+              </div>
+              <h3 className="text-lg font-bold text-foreground">WhatsApp Ordering &amp; Support</h3>
+              <p className="text-sm text-muted-foreground font-semibold text-foreground">
+                {SITE_CONFIG.whatsappDisplay}
+              </p>
+              <p className="text-xs text-muted-foreground">{SITE_CONFIG.supportHours}</p>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#16a34a] hover:bg-[#15803d] text-white px-4 py-2 text-xs font-semibold transition-colors"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                Chat on WhatsApp
+              </a>
+            </Card>
+
+            <Card className="p-6 border-border/50 text-center space-y-3">
               <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mx-auto">
                 <Mail className="w-6 h-6 text-primary" />
               </div>
               <h3 className="text-lg font-bold text-foreground">Email Support</h3>
-              <p className="text-sm text-muted-foreground">For orders, wholesale, &amp; product questions</p>
+              <p className="text-sm text-muted-foreground">For wholesale &amp; general inquiries</p>
               <a
                 href={`mailto:${SITE_CONFIG.email}`}
                 className="text-primary hover:underline text-sm font-medium block break-all"
               >
                 {SITE_CONFIG.email}
               </a>
-            </Card>
-
-            <Card className="p-6 border-border/50 text-center space-y-3">
-              <div className="w-12 h-12 rounded-lg bg-accent/10 flex items-center justify-center mx-auto">
-                {whatsappUrl ? (
-                  <MessageCircle className="w-6 h-6 text-accent" />
-                ) : (
-                  <Clock className="w-6 h-6 text-accent" />
-                )}
-              </div>
-              <h3 className="text-lg font-bold text-foreground">
-                {whatsappUrl ? "WhatsApp Ordering & Support" : "Support Hours"}
-              </h3>
-              <p className="text-sm text-muted-foreground">{SITE_CONFIG.supportHours}</p>
-              {whatsappUrl ? (
-                <Button asChild size="sm" variant="outline">
-                  <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-                    Chat on WhatsApp
-                  </a>
-                </Button>
-              ) : (
-                <p className="text-sm font-medium text-foreground">Replies within 24 business hours</p>
-              )}
             </Card>
 
             <Card className="p-6 border-border/50 text-center space-y-3">

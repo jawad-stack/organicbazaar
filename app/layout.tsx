@@ -6,11 +6,12 @@ import { SpeedInsights } from "@vercel/speed-insights/next"
 import Script from "next/script"
 import Link from "next/link"
 import Image from "next/image"
+import { MessageCircle } from "lucide-react"
 import { CartIcon } from "@/components/cart-icon"
 import { MobileNav } from "@/components/mobile-nav"
 import { NewsletterSignup } from "@/components/newsletter-signup"
 import { WhatsAppWidget } from "@/components/whatsapp-widget"
-import { SITE_CONFIG } from "@/lib/site-config"
+import { getWhatsAppUrl, SITE_CONFIG } from "@/lib/site-config"
 import "./globals.css"
 
 const _geist = Geist({ subsets: ["latin"] })
@@ -19,7 +20,7 @@ const _geistMono = Geist_Mono({ subsets: ["latin"] })
 export const metadata: Metadata = {
   title: "Organic Bazaar - Pure Pakistani Bilona Desi Ghee & Organic Pantry",
   description:
-    "Shop 100% pure Bilona Cow & Buffalo Desi Ghee, raw organic honey, desi eggs, and homemade organic essentials with Cash on Delivery across Pakistan.",
+    "Shop 100% pure Bilona Cow & Buffalo Desi Ghee, raw organic honey, desi eggs, and homemade organic essentials with direct WhatsApp ordering across Pakistan.",
   generator: "Organic Bazaar",
   keywords: [
     "organic bazaar",
@@ -35,7 +36,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Organic Bazaar - Pure Pakistani Bilona Desi Ghee & Organic Pantry",
     description:
-      "Small-batch Bilona Desi Ghee, raw honey, and natural Pakistani kitchen staples delivered nationwide with Cash on Delivery.",
+      "Small-batch Bilona Desi Ghee, raw honey, and natural Pakistani kitchen staples ordered directly via WhatsApp.",
     type: "website",
     siteName: "Organic Bazaar",
     locale: "en_PK",
@@ -82,6 +83,10 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const headerWhatsappHref = getWhatsAppUrl(
+    `Assalam-o-Alaikum ${SITE_CONFIG.name}! I would like to place an order.`,
+  )
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -100,7 +105,7 @@ export default function RootLayout({
       </head>
       <body className={`font-sans antialiased`} suppressHydrationWarning>
         <header className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/75 border-b border-border/50">
-          <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+          <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             <Link href="/" className="flex items-center gap-2.5 hover:opacity-90 transition-opacity duration-200">
               <div className="relative h-9 w-9 overflow-hidden rounded-lg border border-primary/20 bg-primary/5 flex-shrink-0">
                 <Image src="/apple-icon.png" alt="Organic Bazaar logo" fill className="object-cover" priority sizes="36px" />
@@ -113,7 +118,7 @@ export default function RootLayout({
               </div>
             </Link>
 
-            <div className="hidden md:flex items-center gap-8">
+            <div className="hidden md:flex items-center gap-7">
               <Link
                 href="/products"
                 className="text-sm font-medium text-foreground/75 hover:text-primary transition-colors duration-200"
@@ -147,6 +152,15 @@ export default function RootLayout({
             </div>
 
             <div className="flex items-center gap-2">
+              <a
+                href={headerWhatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#16a34a] hover:bg-[#15803d] text-white px-3.5 py-1.5 text-xs font-semibold shadow-xs transition-colors"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                {SITE_CONFIG.whatsappDisplay}
+              </a>
               <CartIcon />
               <MobileNav />
             </div>
@@ -168,6 +182,15 @@ export default function RootLayout({
                 <p className="text-sm text-muted-foreground leading-relaxed max-w-xs">
                   Pure Bilona Desi Ghee, raw honey, and wholesome Pakistani village essentials crafted in small batches without preservatives.
                 </p>
+                <a
+                  href={headerWhatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#16a34a] hover:underline"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  WhatsApp: {SITE_CONFIG.whatsappDisplay}
+                </a>
                 <div className="flex gap-3 pt-1">
                   <Link
                     href="https://facebook.com/organicbazaar"
@@ -235,7 +258,7 @@ export default function RootLayout({
                       href="/shipping-returns"
                       className="text-muted-foreground hover:text-primary transition-colors"
                     >
-                      Shipping & Returns
+                      Shipping &amp; Returns
                     </Link>
                   </li>
                   <li>
@@ -274,7 +297,7 @@ export default function RootLayout({
                   </li>
                   <li>
                     <Link href="/sustainability" className="text-muted-foreground hover:text-primary transition-colors">
-                      Purity & Sourcing
+                      Purity &amp; Sourcing
                     </Link>
                   </li>
                 </ul>
@@ -292,7 +315,7 @@ export default function RootLayout({
             <div className="border-t border-border/50" />
 
             <div className="py-6 md:py-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
-              <p>&copy; 2026 Organic Bazaar. All rights reserved. Pure & ethically sourced in Pakistan.</p>
+              <p>&copy; 2026 Organic Bazaar. All rights reserved. Pure &amp; ethically sourced in Pakistan.</p>
               <div className="flex gap-6">
                 <Link href="/privacy-policy" className="hover:text-primary transition-colors">
                   Privacy

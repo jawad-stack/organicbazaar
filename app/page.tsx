@@ -9,15 +9,24 @@ import { ProductCard } from "@/components/product-card"
 import { NewsletterSignup } from "@/components/newsletter-signup"
 import { Button } from "@/components/ui/button"
 import { getProductRatingSummaries } from "@/lib/reviews"
-import { SITE_CONFIG } from "@/lib/site-config"
-import { ArrowRight, CheckCircle2, Flame, Leaf, PackageCheck, ShieldCheck, Truck } from "lucide-react"
+import { getWhatsAppUrl, SITE_CONFIG } from "@/lib/site-config"
+import {
+  ArrowRight,
+  CheckCircle2,
+  Flame,
+  Leaf,
+  MessageCircle,
+  PackageCheck,
+  ShieldCheck,
+  Truck,
+} from "lucide-react"
 
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
   title: "Organic Bazaar - Pure Pakistani Bilona Desi Ghee & Organic Pantry",
   description:
-    "Order 100% pure small-batch Bilona Cow & Buffalo Desi Ghee, raw organic honey, desi eggs, and homemade pantry staples across Pakistan with Cash on Delivery.",
+    "Order 100% pure small-batch Bilona Cow & Buffalo Desi Ghee, raw organic honey, desi eggs, and homemade pantry staples across Pakistan directly via WhatsApp.",
   keywords: [
     "pure desi ghee pakistan",
     "bilona desi ghee lahore",
@@ -29,7 +38,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Organic Bazaar - Pure Pakistani Bilona Desi Ghee & Organic Pantry",
     description:
-      "Small-batch Bilona Desi Ghee, raw honey, and natural kitchen staples delivered nationwide across Pakistan.",
+      "Small-batch Bilona Desi Ghee, raw honey, and natural kitchen staples delivered nationwide across Pakistan via WhatsApp.",
     type: "website",
     siteName: "Organic Bazaar",
     url: SITE_CONFIG.url,
@@ -72,6 +81,10 @@ const BILONA_STEPS = [
 ]
 
 export default async function HomePage() {
+  const whatsappOrderUrl = getWhatsAppUrl(
+    `Assalam-o-Alaikum ${SITE_CONFIG.name}! I would like to inquire and place an order.`,
+  )
+
   try {
     await connectDB()
 
@@ -106,16 +119,19 @@ export default async function HomePage() {
         {/* Announcement Bar */}
         <section className="bg-primary text-primary-foreground py-2.5 sticky top-16 z-40 shadow-sm">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center gap-3 text-center flex-wrap text-xs sm:text-sm font-medium">
-            <Truck className="w-4 h-4 flex-shrink-0" />
+            <MessageCircle className="w-4 h-4 flex-shrink-0" />
             <span>
-              FREE Standard Delivery across Pakistan on orders over Rs.1,500 &bull; Cash on Delivery, Easypaisa &amp;
-              JazzCash Available
+              Order Directly on WhatsApp:{" "}
+              <a href={whatsappOrderUrl} target="_blank" rel="noopener noreferrer" className="underline font-bold">
+                {SITE_CONFIG.whatsappDisplay}
+              </a>{" "}
+              &bull; FREE Standard Delivery across Pakistan over Rs.1,500
             </span>
           </div>
         </section>
 
         {/* Hero Section */}
-        <section className="relative overflow-hidden py-14 md:py-22 lg:py-28">
+        <section className="relative overflow-hidden py-14 md:py-20 lg:py-26">
           <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-accent/5" />
 
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -125,7 +141,7 @@ export default async function HomePage() {
                   <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20">
                     <ShieldCheck className="w-3.5 h-3.5 text-primary" />
                     <span className="text-xs font-semibold text-primary">
-                      100% Pure &bull; Small-Batch Bilona Craft &bull; Nationwide Pakistan
+                      100% Pure &bull; Small-Batch Bilona Craft &bull; WhatsApp Orders
                     </span>
                   </div>
 
@@ -138,8 +154,9 @@ export default async function HomePage() {
                   </h1>
 
                   <p className="text-base md:text-lg text-muted-foreground max-w-lg leading-relaxed">
-                    Traditional Bilona Cow &amp; Buffalo Desi Ghee, raw wild honey, and wholesome chemical-free staples
-                    prepared in small batches and delivered straight to your kitchen.
+                    Traditional Bilona Cow &amp; Buffalo Desi Ghee, raw wild honey, and wholesome chemical-free staples.
+                    Tap Order on any product to send complete details straight to WhatsApp{" "}
+                    <span className="font-semibold text-foreground">{SITE_CONFIG.whatsappDisplay}</span>.
                   </p>
                 </div>
 
@@ -147,21 +164,22 @@ export default async function HomePage() {
                   <Button
                     asChild
                     size="lg"
-                    className="bg-gradient-to-r from-accent to-accent/90 hover:shadow-lg hover:scale-[1.02] transition-all duration-300"
+                    className="bg-gradient-to-r from-primary to-primary/90 hover:shadow-lg hover:scale-[1.02] transition-all duration-300"
                   >
                     <Link href="/products" className="group">
-                      Shop Pure Essentials
+                      Browse Products
                       <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
                     </Link>
                   </Button>
-                  <Button
-                    asChild
-                    size="lg"
-                    variant="outline"
-                    className="border-primary/30 text-foreground hover:bg-primary/5 transition-colors bg-transparent"
+                  <a
+                    href={whatsappOrderUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 rounded-md bg-[#16a34a] hover:bg-[#15803d] text-white px-6 py-2.5 text-sm font-semibold shadow-sm hover:shadow transition-all"
                   >
-                    <Link href="#bilona-craft">How We Make It</Link>
-                  </Button>
+                    <MessageCircle className="w-4 h-4" />
+                    Order on WhatsApp
+                  </a>
                 </div>
 
                 <div className="grid grid-cols-3 gap-4 pt-4 border-t border-border/50">
@@ -174,8 +192,8 @@ export default async function HomePage() {
                     <p className="text-xs text-muted-foreground">Palm Oil or Preservatives</p>
                   </div>
                   <div>
-                    <div className="text-lg md:text-xl font-bold text-accent">COD</div>
-                    <p className="text-xs text-muted-foreground">Pay at Your Doorstep</p>
+                    <div className="text-lg md:text-xl font-bold text-[#16a34a]">1-Tap</div>
+                    <p className="text-xs text-muted-foreground">WhatsApp Ordering</p>
                   </div>
                 </div>
               </div>
@@ -212,13 +230,13 @@ export default async function HomePage() {
               </div>
 
               <div className="flex gap-3">
-                <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
-                  <PackageCheck className="w-5 h-5 text-accent" />
+                <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-[#16a34a]/10 flex items-center justify-center">
+                  <MessageCircle className="w-5 h-5 text-[#16a34a]" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-base text-foreground mb-1">Leak-Proof Sealed Jars</h3>
+                  <h3 className="font-semibold text-base text-foreground mb-1">Instant WhatsApp Ordering</h3>
                   <p className="text-sm text-muted-foreground">
-                    Tamper-evident cushioned packaging built for long-distance courier transit across Pakistan.
+                    No complex checkout forms — click Order to message {SITE_CONFIG.whatsappDisplay} with full details.
                   </p>
                 </div>
               </div>
@@ -230,7 +248,7 @@ export default async function HomePage() {
                 <div>
                   <h3 className="font-semibold text-base text-foreground mb-1">Free Delivery Over Rs.1,500</h3>
                   <p className="text-sm text-muted-foreground">
-                    Cash on Delivery, Easypaisa, JazzCash &amp; Bank Transfer nationwide.
+                    Tamper-sealed, cushioned courier delivery across Lahore, Islamabad, Karachi &amp; all Pakistan.
                   </p>
                 </div>
               </div>
@@ -297,7 +315,7 @@ export default async function HomePage() {
                 Kitchen Favorites
               </h2>
               <p className="text-base text-muted-foreground max-w-2xl mx-auto">
-                Order fresh Bilona Desi Ghee, raw organic honey, and pantry essentials with quick doorstep delivery
+                Click Order on WhatsApp to send complete product details directly to {SITE_CONFIG.whatsappDisplay}
               </p>
             </div>
 

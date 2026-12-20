@@ -1,12 +1,13 @@
 "use client"
 
 import Link from "next/link"
-import { Trash2, Plus, Minus, ArrowRight, ShieldCheck, Truck } from "lucide-react"
+import { Trash2, Plus, Minus, ArrowRight, MessageCircle, Truck } from "lucide-react"
 import { useCart } from "@/lib/cart-context"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { formatCurrency } from "@/lib/format"
 import { calculateShippingCost, SITE_CONFIG } from "@/lib/site-config"
+import { buildWhatsAppOrderUrl } from "@/lib/whatsapp"
 
 export default function CartPage() {
   const { items, removeItem, updateQuantity, getTotal, clearCart } = useCart()
@@ -18,13 +19,23 @@ export default function CartPage() {
   const estimatedShipping = calculateShippingCost("standard", subtotal)
   const total = subtotal + estimatedShipping
 
+  const directWhatsAppOrderUrl = buildWhatsAppOrderUrl(
+    items.map((item) => ({
+      productName: item.productName,
+      variantName: item.variantName,
+      price: item.price,
+      quantity: item.quantity,
+      sku: item.sku,
+    })),
+  )
+
   if (items.length === 0) {
     return (
       <main className="min-h-screen bg-background flex items-center justify-center px-4">
         <div className="max-w-md text-center space-y-4 py-16">
           <h1 className="text-3xl font-bold text-foreground">Your Cart is Empty</h1>
           <p className="text-muted-foreground">
-            Explore our pure Bilona Desi Ghee, raw honey, and organic pantry essentials to get started.
+            Explore our pure Bilona Desi Ghee, raw honey, and organic pantry essentials — order directly on WhatsApp in one tap.
           </p>
           <Button asChild size="lg" className="gap-2">
             <Link href="/products">
@@ -40,7 +51,7 @@ export default function CartPage() {
   return (
     <main className="min-h-screen bg-background">
       <div className="max-w-7xl mx-auto px-4 py-10 md:py-14">
-        <h1 className="text-3xl md:text-4xl font-bold mb-6">Shopping Cart</h1>
+        <h1 className="text-3xl md:text-4xl font-bold mb-6">Your Order Cart</h1>
 
         {/* Free Shipping Progress Banner */}
         <Card className="p-4 mb-8 border-primary/20 bg-primary/5">
@@ -49,7 +60,7 @@ export default function CartPage() {
               <Truck className="w-4 h-4 text-primary" />
               {remainingForFree === 0 ? (
                 <span className="text-primary font-semibold">
-                  Congratulations! You unlocked FREE Standard Cash on Delivery across Pakistan.
+                  Congratulations! You unlocked FREE Standard Delivery across Pakistan.
                 </span>
               ) : (
                 <span>
@@ -71,7 +82,7 @@ export default function CartPage() {
                 <div className="flex-1">
                   <h3 className="text-lg font-semibold mb-1">{item.productName}</h3>
                   <p className="text-sm text-muted-foreground mb-1">Pack: {item.variantName}</p>
-                  <p className="text-xs text-muted-foreground mb-3">SKU: {item.sku}</p>
+                  {item.sku && <p className="text-xs text-muted-foreground mb-3">SKU: {item.sku}</p>}
                   <p className="text-lg font-bold text-primary">{formatCurrency(item.price)}</p>
                 </div>
 
@@ -118,8 +129,8 @@ export default function CartPage() {
           </div>
 
           <div>
-            <Card className="p-6 sticky top-20 space-y-4">
-              <h2 className="text-xl font-bold">Order Summary</h2>
+            <Card className="p-6 sticky top-20 space-y-4 border-primary/20">
+              <h2 className="text-xl font-bold">WhatsApp Order Summary</h2>
 
               <div className="space-y-3 border-b pb-4 text-sm">
                 <div className="flex justify-between">
@@ -135,22 +146,32 @@ export default function CartPage() {
               </div>
 
               <div className="flex justify-between text-lg font-bold">
-                <span>Estimated Total:</span>
+                <span>Total:</span>
                 <span>{formatCurrency(total)}</span>
               </div>
 
-              <Button asChild size="lg" className="w-full">
-                <Link href="/checkout">Proceed to Checkout</Link>
+              <a
+                href={directWhatsAppOrderUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white px-5 py-3 text-base font-semibold shadow-sm transition-colors"
+              >
+                <MessageCircle className="w-5 h-5" />
+                Order Now on WhatsApp
+              </a>
+
+              <Button asChild variant="outline" size="lg" className="w-full">
+                <Link href="/checkout">Add Delivery Details &amp; Order</Link>
               </Button>
 
-              <Button asChild variant="outline" className="w-full">
+              <Button asChild variant="ghost" className="w-full">
                 <Link href="/products">Continue Shopping</Link>
               </Button>
 
-              <div className="flex items-start gap-2 pt-2 text-xs text-muted-foreground">
-                <ShieldCheck className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
-                <span>Pay with Cash on Delivery, Easypaisa / JazzCash, or Bank Transfer.</span>
-              </div>
+              <p className="text-xs text-muted-foreground text-center pt-1">
+                Complete order summary is sent directly to WhatsApp{" "}
+                <span className="font-semibold text-foreground">{SITE_CONFIG.whatsappDisplay}</span>.
+              </p>
             </Card>
           </div>
         </div>

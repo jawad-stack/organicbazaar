@@ -26,7 +26,7 @@ export default function TermsPage() {
         <section className="space-y-4">
           <h2 className="text-2xl font-bold text-foreground">2. Pricing, Payments &amp; Orders</h2>
           <p className="text-muted-foreground leading-relaxed">
-            All product prices are displayed in Pakistani Rupees (PKR / Rs.). Orders are confirmed subject to fresh batch availability. Accepted payment methods include Cash on Delivery (COD), Easypaisa / JazzCash, and Bank Transfer (IBFT / Raast).
+            All product prices are displayed in Pakistani Rupees (PKR / Rs.). Orders are placed and confirmed directly via our official WhatsApp ({SITE_CONFIG.whatsappDisplay}), subject to fresh batch availability.
           </p>
         </section>
 

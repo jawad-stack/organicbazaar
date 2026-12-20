@@ -77,7 +77,7 @@ export default function ShippingReturnsPage() {
               </p>
               <ul className="list-disc pl-6 space-y-2">
                 <li>
-                  Share your order number (e.g., <code className="text-foreground">ORD-...</code>) and a clear photo via{" "}
+                  Share your order details and a clear photo on WhatsApp ({SITE_CONFIG.whatsappDisplay}) or via{" "}
                   <a href={`mailto:${SITE_CONFIG.email}`} className="text-primary hover:underline">
                     {SITE_CONFIG.email}
                   </a>
@@ -93,8 +93,8 @@ export default function ShippingReturnsPage() {
               <Clock className="w-5 h-5 text-primary" />
               Need Immediate Order Assistance?
             </h3>
-            <p className="text-muted-foreground mb-4">
-              Support hours: {SITE_CONFIG.supportHours} &bull; Email: {SITE_CONFIG.email}
+              <p className="text-muted-foreground mb-4">
+              WhatsApp: <strong className="text-foreground">{SITE_CONFIG.whatsappDisplay}</strong> &bull; {SITE_CONFIG.supportHours} &bull; Email: {SITE_CONFIG.email}
             </p>
             <Button asChild>
               <Link href="/contact">Contact Support</Link>

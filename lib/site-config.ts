@@ -1,9 +1,21 @@
+const DEFAULT_WHATSAPP_DIGITS = "923375867343"
+const RETIRED_WHATSAPP_DIGITS = new Set(["03149622724", "923149622724", "3149622724"])
+
+function resolveWhatsAppDigits(): string {
+  const raw = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/[^0-9]/g, "")
+  if (!raw || RETIRED_WHATSAPP_DIGITS.has(raw)) {
+    return DEFAULT_WHATSAPP_DIGITS
+  }
+  return raw
+}
+
 export const SITE_CONFIG = {
   name: "Organic Bazaar",
   tagline: "Pure Pakistani Desi Ghee, Raw Honey & Organic Pantry",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://organicbazaar.online",
   email: "organicbazaarofficial@gmail.com",
-  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/[^0-9]/g, "") || "",
+  whatsappNumber: resolveWhatsAppDigits(),
+  whatsappDisplay: "+92 337 5867343",
   country: "Pakistan",
   currency: "PKR",
   currencySymbol: "Rs.",
@@ -80,9 +92,9 @@ export const PAYMENT_METHODS: Record<
     id: "easypaisa_jazzcash",
     label: "Easypaisa / JazzCash",
     shortLabel: "Easypaisa / JazzCash",
-    description: "Pay seamlessly via mobile wallet; we share wallet details right after confirmation.",
+    description: "Pay seamlessly via mobile wallet; we share wallet details directly on WhatsApp.",
     instructions:
-      "Our team will share our official Easypaisa / JazzCash account details on email or WhatsApp along with your order number before dispatch.",
+      "Our team will share our official Easypaisa / JazzCash account details directly on WhatsApp before dispatch.",
   },
   bank_transfer: {
     id: "bank_transfer",
@@ -90,7 +102,7 @@ export const PAYMENT_METHODS: Record<
     shortLabel: "Bank Transfer",
     description: "Direct online bank transfer before dispatch with zero extra fee.",
     instructions:
-      "Our team will send our IBAN / Raast payment details via email or WhatsApp referencing your order number for quick verification.",
+      "Our team will send our IBAN / Raast payment details directly on WhatsApp for quick verification.",
   },
 }
 
@@ -103,8 +115,7 @@ export function calculateShippingCost(method: string, subtotal: number): number 
   return config.cost
 }
 
-export function getWhatsAppUrl(message?: string): string | null {
-  if (!SITE_CONFIG.whatsappNumber) return null
+export function getWhatsAppUrl(message?: string): string {
   const text = message ? `?text=${encodeURIComponent(message)}` : ""
   return `https://wa.me/${SITE_CONFIG.whatsappNumber}${text}`
 }
