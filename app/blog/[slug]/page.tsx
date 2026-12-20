@@ -10,6 +10,7 @@ import { connectDB } from "@/lib/db/connection"
 import { BlogPost } from "@/lib/db/models/blog"
 import { escapeRegex } from "@/lib/format"
 import { renderArticleContentToHtml } from "@/lib/markdown"
+import { generateBlogPostSchema, generateBreadcrumbSchema } from "@/lib/seo/structured-data"
 import { SITE_CONFIG } from "@/lib/site-config"
 
 interface PageProps {
@@ -48,15 +49,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       }
     }
 
+    const canonicalPath = `/blog/${encodeURIComponent(post.slug)}`
     return {
       title: `${post.title} | Organic Bazaar Blog`,
-      description: post.seoDescription || post.excerpt,
+      description: (post.seoDescription || post.excerpt || "").slice(0, 160),
       keywords: post.seoKeywords,
+      alternates: {
+        canonical: canonicalPath,
+      },
       openGraph: {
         title: post.title,
         description: post.excerpt,
         type: "article",
-        url: `${SITE_CONFIG.url}/blog/${encodeURIComponent(post.slug)}`,
+        url: `${SITE_CONFIG.url}${canonicalPath}`,
         publishedTime: post.publishedAt?.toISOString(),
         authors: [post.author],
         images: post.image
@@ -115,6 +120,14 @@ export default async function BlogPostPage({ params }: PageProps) {
     }))
 
     const formattedHtml = renderArticleContentToHtml(serializedPost.content || "")
+    const wordCount = (serializedPost.content || "").trim().split(/\s+/).filter(Boolean).length
+    const readingMinutes = Math.max(1, Math.round(wordCount / 200))
+    const blogSchema = generateBlogPostSchema(serializedPost)
+    const breadcrumbSchema = generateBreadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Journal", path: "/blog" },
+      { name: serializedPost.title, path: `/blog/${encodeURIComponent(serializedPost.slug)}` },
+    ])
 
     return (
       <main className="bg-background">
@@ -160,16 +173,24 @@ export default async function BlogPostPage({ params }: PageProps) {
               {serializedPost.title}
             </h1>
 
-            <div className="flex items-center gap-4 text-sm text-muted-foreground">
+            <div className="flex items-center gap-4 text-sm text-muted-foreground flex-wrap">
               <span>By {serializedPost.author}</span>
-              <span>•</span>
+              <span>&bull;</span>
+              <span>{readingMinutes} min read</span>
+              <span>&bull;</span>
               <span>{(serializedPost.views || 0) + 1} views</span>
             </div>
           </div>
 
           <div className="h-px bg-border/50 my-8" />
 
-          <p className="text-xl text-muted-foreground mb-8 leading-relaxed font-medium">{serializedPost.excerpt}</p>
+          {/* Key Takeaways Callout (GEO & Quick Reader Summary) */}
+          <div className="rounded-xl border border-primary/20 bg-primary/5 p-5 mb-8">
+            <p className="text-xs font-bold uppercase tracking-wider text-primary mb-2">Key Summary</p>
+            <p className="text-base md:text-lg text-foreground/90 leading-relaxed font-medium">
+              {serializedPost.excerpt}
+            </p>
+          </div>
 
           <div
             className="max-w-none mb-12 text-base md:text-lg"
@@ -227,32 +248,8 @@ export default async function BlogPostPage({ params }: PageProps) {
           </div>
         </section>
 
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "BlogPosting",
-              headline: serializedPost.title,
-              description: serializedPost.excerpt,
-              image: serializedPost.image,
-              author: {
-                "@type": "Person",
-                name: serializedPost.author,
-              },
-              publisher: {
-                "@type": "Organization",
-                name: SITE_CONFIG.name,
-                logo: {
-                  "@type": "ImageObject",
-                  url: `${SITE_CONFIG.url}/apple-icon.png`,
-                },
-              },
-              datePublished: serializedPost.publishedAt,
-              dateModified: serializedPost.updatedAt || serializedPost.publishedAt,
-            }),
-          }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(blogSchema) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       </main>
     )
   } catch (error) {

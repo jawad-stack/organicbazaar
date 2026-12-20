@@ -4,7 +4,10 @@ import { SITE_CONFIG } from "@/lib/site-config"
 export const metadata: Metadata = {
   title: "Terms of Service | Organic Bazaar Pakistan",
   description:
-    "Terms of service governing orders, Cash on Delivery, shipping, and returns at Organic Bazaar Pakistan.",
+    "Terms of service governing WhatsApp orders, shipping, and returns at Organic Bazaar Pakistan.",
+  alternates: {
+    canonical: "/terms",
+  },
 }
 
 export default function TermsPage() {

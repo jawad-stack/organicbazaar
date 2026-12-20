@@ -4,6 +4,9 @@ import { SITE_CONFIG } from "@/lib/site-config"
 export const metadata: Metadata = {
   title: "Cookie Policy | Organic Bazaar Pakistan",
   description: "How Organic Bazaar uses essential browser storage, session cookies, and performance analytics.",
+  alternates: {
+    canonical: "/cookies",
+  },
 }
 
 export default function CookiesPage() {

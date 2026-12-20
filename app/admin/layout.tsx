@@ -1,5 +1,14 @@
 import type React from "react"
+import type { Metadata } from "next"
 import { AdminAuthWrapper } from "@/components/admin-auth-wrapper"
+
+export const metadata: Metadata = {
+  title: "Admin | Organic Bazaar",
+  robots: {
+    index: false,
+    follow: false,
+  },
+}
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (

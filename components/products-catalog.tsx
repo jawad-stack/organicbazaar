@@ -33,13 +33,20 @@ interface CatalogProduct {
 interface ProductsCatalogProps {
   products: CatalogProduct[]
   collections: CatalogCollection[]
+  initialSearch?: string
+  initialCollection?: string
 }
 
 type SortOption = "featured" | "price-asc" | "price-desc" | "rating"
 
-export function ProductsCatalog({ products, collections }: ProductsCatalogProps) {
-  const [search, setSearch] = useState("")
-  const [selectedCollection, setSelectedCollection] = useState<string>("all")
+export function ProductsCatalog({
+  products,
+  collections,
+  initialSearch = "",
+  initialCollection = "all",
+}: ProductsCatalogProps) {
+  const [search, setSearch] = useState(initialSearch)
+  const [selectedCollection, setSelectedCollection] = useState<string>(initialCollection)
   const [sortBy, setSortBy] = useState<SortOption>("featured")
 
   const filteredProducts = useMemo(() => {

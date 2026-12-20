@@ -12,6 +12,7 @@ import { MobileNav } from "@/components/mobile-nav"
 import { NewsletterSignup } from "@/components/newsletter-signup"
 import { WhatsAppWidget } from "@/components/whatsapp-widget"
 import { getWhatsAppUrl, SITE_CONFIG } from "@/lib/site-config"
+import { generateOrganizationSchema, generateWebsiteSchema } from "@/lib/seo/structured-data"
 import "./globals.css"
 
 const _geist = Geist({ subsets: ["latin"] })
@@ -70,12 +71,18 @@ export const metadata: Metadata = {
     apple: "/apple-icon.png",
   },
   metadataBase: new URL(process.env.NEXT_PUBLIC_METADATA_BASE || SITE_CONFIG.url),
+  alternates: {
+    canonical: "./",
+  },
+  other: {
+    "geo.region": "PK-PB",
+    "geo.placename": "Lahore, Punjab, Pakistan",
+  },
 }
 
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
 }
 
 export default function RootLayout({
@@ -87,12 +94,23 @@ export default function RootLayout({
     `Assalam-o-Alaikum ${SITE_CONFIG.name}! I would like to place an order.`,
   )
 
+  const orgSchema = generateOrganizationSchema()
+  const websiteSchema = generateWebsiteSchema()
+
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en-PK" suppressHydrationWarning>
       <head>
         <meta name="theme-color" content="#6b9a7a" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+        />
         <Script src="https://www.googletagmanager.com/gtag/js?id=AW-17816832290" strategy="afterInteractive" />
         <Script id="google-ads" strategy="afterInteractive">
           {`

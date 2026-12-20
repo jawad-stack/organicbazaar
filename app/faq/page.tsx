@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
+import { generateBreadcrumbSchema, generateFAQSchema } from "@/lib/seo/structured-data"
 import { getWhatsAppUrl, SITE_CONFIG } from "@/lib/site-config"
 
 export const metadata: Metadata = {
@@ -9,6 +10,15 @@ export const metadata: Metadata = {
   description:
     "Answers about Organic Bazaar's Bilona Desi Ghee, purity testing, direct WhatsApp ordering (+92 337 5867343), and nationwide delivery across Pakistan.",
   keywords: ["organic bazaar faq", "bilona desi ghee faq", "whatsapp order desi ghee pakistan"],
+  alternates: {
+    canonical: "/faq",
+  },
+  openGraph: {
+    title: "Frequently Asked Questions | Organic Bazaar Pakistan",
+    description: "Answers on Bilona Desi Ghee purity, storage, shipping rates, and WhatsApp ordering in Pakistan.",
+    type: "website",
+    url: `${SITE_CONFIG.url}/faq`,
+  },
 }
 
 const faqs = [
@@ -44,6 +54,11 @@ const faqs = [
 
 export default function FAQPage() {
   const whatsappUrl = getWhatsAppUrl(`Assalam-o-Alaikum ${SITE_CONFIG.name}! I have a question.`)
+  const faqSchema = generateFAQSchema(faqs)
+  const breadcrumbSchema = generateBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "FAQ", path: "/faq" },
+  ])
 
   return (
     <main className="bg-background">
@@ -89,6 +104,9 @@ export default function FAQPage() {
           </div>
         </div>
       </section>
+
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
     </main>
   )
 }

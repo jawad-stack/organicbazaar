@@ -7,6 +7,7 @@ import { Product } from "@/lib/db/models/product"
 import { ProductCard } from "@/components/product-card"
 import { Button } from "@/components/ui/button"
 import { getProductRatingSummaries } from "@/lib/reviews"
+import { generateBreadcrumbSchema, generateCollectionSchema } from "@/lib/seo/structured-data"
 import { SITE_CONFIG } from "@/lib/site-config"
 
 interface PageProps {
@@ -32,6 +33,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title: `${collection.name} | Organic Bazaar Pakistan`,
       description: collection.description || `Shop our ${collection.name} collection of pure Pakistani organic products.`,
       keywords: [collection.name, "organic", "desi ghee", ...(collection.seoKeywords || [])],
+      alternates: {
+        canonical: `/collections/${encodeURIComponent(collection.slug)}`,
+      },
       openGraph: {
         title: collection.name,
         description: collection.description,
@@ -88,6 +92,12 @@ export default async function CollectionPage({ params }: PageProps) {
     })
 
     const safeCollection = { ...collection, _id: String(collection._id) }
+    const collectionSchema = generateCollectionSchema(safeCollection, serializedProducts)
+    const breadcrumbSchema = generateBreadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Products", path: "/products" },
+      { name: safeCollection.name, path: `/collections/${encodeURIComponent(safeCollection.slug)}` },
+    ])
 
     return (
       <main className="min-h-screen bg-background">
@@ -140,26 +150,8 @@ export default async function CollectionPage({ params }: PageProps) {
           </div>
         </section>
 
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "CollectionPage",
-              name: safeCollection.name,
-              description: safeCollection.description,
-              image: safeCollection.image,
-              url: `${SITE_CONFIG.url}/collections/${encodeURIComponent(safeCollection.slug)}`,
-              numberOfItems: serializedProducts.length,
-              itemListElement: serializedProducts.map((product: any, index: number) => ({
-                "@type": "ListItem",
-                position: index + 1,
-                name: product.name,
-                url: `${SITE_CONFIG.url}/products/${encodeURIComponent(product.slug)}`,
-              })),
-            }),
-          }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       </main>
     )
   } catch (error) {

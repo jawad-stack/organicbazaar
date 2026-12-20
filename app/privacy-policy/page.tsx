@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "Privacy Policy | Organic Bazaar Pakistan",
   description:
     "How Organic Bazaar collects, uses, and protects your order and contact information across Pakistan.",
+  alternates: {
+    canonical: "/privacy-policy",
+  },
 }
 
 export default function PrivacyPolicyPage() {

@@ -2,12 +2,22 @@ import type { Metadata } from "next"
 import { Mail, MapPin, MessageCircle } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { ContactForm } from "@/components/contact-form"
+import { generateBreadcrumbSchema } from "@/lib/seo/structured-data"
 import { getWhatsAppUrl, SITE_CONFIG } from "@/lib/site-config"
 
 export const metadata: Metadata = {
   title: "Contact Us | Organic Bazaar Pakistan",
   description:
     "Order directly on WhatsApp (+92 337 5867343) or reach Organic Bazaar support in Pakistan for Desi Ghee, raw honey, and delivery questions.",
+  alternates: {
+    canonical: "/contact",
+  },
+  openGraph: {
+    title: "Contact Organic Bazaar Pakistan",
+    description: "Direct WhatsApp support (+92 337 5867343) and customer inquiries.",
+    type: "website",
+    url: `${SITE_CONFIG.url}/contact`,
+  },
 }
 
 export default function ContactPage() {
@@ -81,6 +91,18 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            generateBreadcrumbSchema([
+              { name: "Home", path: "/" },
+              { name: "Contact", path: "/contact" },
+            ]),
+          ),
+        }}
+      />
     </main>
   )
 }

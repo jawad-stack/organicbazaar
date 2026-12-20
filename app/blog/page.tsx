@@ -8,15 +8,21 @@ import { connectDB } from "@/lib/db/connection"
 import { BlogPost } from "@/lib/db/models/blog"
 import { escapeRegex } from "@/lib/format"
 
+export const dynamic = "force-dynamic"
+
 export const metadata: Metadata = {
   title: "Organic Living & Bilona Ghee Guide | Organic Bazaar Blog",
   description:
     "Explore traditional Pakistani food wisdom, Bilona Desi Ghee recipes, purity testing tips, and organic wellness guides at Organic Bazaar.",
   keywords: ["desi ghee blog", "bilona ghee benefits", "pure honey pakistan", "organic living pakistan"],
+  alternates: {
+    canonical: "/blog",
+  },
   openGraph: {
     title: "Organic Living & Bilona Ghee Guide | Organic Bazaar Blog",
     description: "Stories, nutrition insights, and kitchen guides from Organic Bazaar.",
     type: "website",
+    url: "https://organicbazaar.online/blog",
   },
 }
 

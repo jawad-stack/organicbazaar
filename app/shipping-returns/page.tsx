@@ -7,7 +7,10 @@ import { SITE_CONFIG } from "@/lib/site-config"
 export const metadata: Metadata = {
   title: "Shipping & Returns | Organic Bazaar Pakistan",
   description:
-    "Shipping rates across Pakistan, Cash on Delivery timelines, leak-proof packaging, and our 100% purity & replacement policy.",
+    "Shipping rates across Pakistan, WhatsApp order timelines, leak-proof packaging, and our 100% purity & replacement policy.",
+  alternates: {
+    canonical: "/shipping-returns",
+  },
 }
 
 export default function ShippingReturnsPage() {

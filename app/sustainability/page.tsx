@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   title: "Purity & Ethical Sourcing | Organic Bazaar Pakistan",
   description:
     "Learn how Organic Bazaar sources grass-fed milk for Bilona Desi Ghee, raw honey, and chemical-free pantry staples sustainably in Pakistan.",
+  alternates: {
+    canonical: "/sustainability",
+  },
 }
 
 export default function SustainabilityPage() {

@@ -2,12 +2,23 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowRight, Leaf, Heart, Award, Truck } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { generateBreadcrumbSchema } from "@/lib/seo/structured-data"
+import { SITE_CONFIG } from "@/lib/site-config"
 
 export const metadata: Metadata = {
   title: "About Us | Organic Bazaar Pakistan",
   description:
     "Discover Organic Bazaar's commitment to pure Bilona Desi Ghee, raw honey, and chemical-free village kitchen staples delivered across Pakistan.",
   keywords: ["about organic bazaar", "bilona desi ghee pakistan", "pure organic food pakistan"],
+  alternates: {
+    canonical: "/about",
+  },
+  openGraph: {
+    title: "About Organic Bazaar Pakistan",
+    description: "Traditional Pakistani Bilona Desi Ghee, raw honey, and chemical-free kitchen essentials.",
+    type: "website",
+    url: `${SITE_CONFIG.url}/about`,
+  },
 }
 
 export default function AboutPage() {
@@ -100,6 +111,18 @@ export default function AboutPage() {
           </Button>
         </div>
       </section>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            generateBreadcrumbSchema([
+              { name: "Home", path: "/" },
+              { name: "About Us", path: "/about" },
+            ]),
+          ),
+        }}
+      />
     </main>
   )
 }

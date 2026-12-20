@@ -4,7 +4,9 @@ import { connectDB } from "@/lib/db/connection"
 import { Product } from "@/lib/db/models/product"
 import { Collection } from "@/lib/db/models/collection"
 import { ProductsCatalog } from "@/components/products-catalog"
+import { cleanDisplayTitle } from "@/lib/format"
 import { getProductRatingSummaries } from "@/lib/reviews"
+import { generateBreadcrumbSchema } from "@/lib/seo/structured-data"
 import { SITE_CONFIG } from "@/lib/site-config"
 
 export const dynamic = "force-dynamic"
@@ -12,7 +14,7 @@ export const dynamic = "force-dynamic"
 export const metadata: Metadata = {
   title: "Shop All Pure Desi & Organic Products | Organic Bazaar Pakistan",
   description:
-    "Browse Bilona Cow & Buffalo Desi Ghee, raw honey, desi eggs, homemade achaar, and stone-ground staples with Cash on Delivery across Pakistan.",
+    "Browse Bilona Cow & Buffalo Desi Ghee, raw honey, desi eggs, homemade achaar, and stone-ground staples ordered directly via WhatsApp across Pakistan.",
   keywords: [
     "buy desi ghee pakistan",
     "bilona cow ghee",
@@ -20,6 +22,9 @@ export const metadata: Metadata = {
     "pure organic honey pakistan",
     "organic pantry pakistan",
   ],
+  alternates: {
+    canonical: "/products",
+  },
   robots: {
     index: true,
     follow: true,
@@ -33,7 +38,14 @@ export const metadata: Metadata = {
   },
 }
 
-export default async function ProductsPage() {
+interface ProductsPageProps {
+  searchParams: Promise<{ q?: string; collection?: string }>
+}
+
+export default async function ProductsPage({ searchParams }: ProductsPageProps) {
+  const { q = "", collection = "" } = await searchParams
+  const baseUrl = SITE_CONFIG.url.replace(/\/$/, "")
+
   try {
     await connectDB()
     const [products, collections] = await Promise.all([
@@ -72,6 +84,33 @@ export default async function ProductsPage() {
       slug: c.slug,
     }))
 
+    const matchedCollection = collection
+      ? serializedCollections.find((c) => c.slug === collection || c._id === collection)?._id || "all"
+      : "all"
+
+    const breadcrumbSchema = generateBreadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Products", path: "/products" },
+    ])
+
+    const collectionPageSchema = {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: "All Products - Organic Bazaar",
+      description: "Browse pure Bilona Desi Ghee, raw honey, and organic pantry products in Pakistan",
+      url: `${baseUrl}/products`,
+      mainEntity: {
+        "@type": "ItemList",
+        numberOfItems: serializedProducts.length,
+        itemListElement: serializedProducts.map((product, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: cleanDisplayTitle(product.name),
+          url: `${baseUrl}/products/${encodeURIComponent(product.slug)}`,
+        })),
+      },
+    }
+
     return (
       <main className="min-h-screen bg-background">
         <div className="max-w-7xl mx-auto px-4 pt-8 pb-4">
@@ -87,30 +126,25 @@ export default async function ProductsPage() {
 
           <div className="mb-8">
             <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-3 text-balance">
-              Pure Desi & Organic Pantry
+              Pure Desi &amp; Organic Pantry
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl">
-              Discover small-batch Bilona Desi Ghee, raw honey, farm eggs, and chemical-free everyday essentials with free standard Cash on Delivery over Rs.1,500.
+              Discover small-batch Bilona Desi Ghee, raw honey, farm eggs, and chemical-free everyday essentials with free standard delivery over Rs.1,500 across Pakistan.
             </p>
           </div>
         </div>
 
         <section className="max-w-7xl mx-auto px-4 pb-16 pt-2">
-          <ProductsCatalog products={serializedProducts} collections={serializedCollections} />
+          <ProductsCatalog
+            products={serializedProducts}
+            collections={serializedCollections}
+            initialSearch={q}
+            initialCollection={matchedCollection}
+          />
         </section>
 
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "CollectionPage",
-              name: "All Products - Organic Bazaar",
-              description: "Browse pure Bilona Desi Ghee and organic pantry products in Pakistan",
-              url: `${SITE_CONFIG.url}/products`,
-            }),
-          }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionPageSchema) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       </main>
     )
   } catch (error) {

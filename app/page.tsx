@@ -9,12 +9,14 @@ import { ProductCard } from "@/components/product-card"
 import { NewsletterSignup } from "@/components/newsletter-signup"
 import { Button } from "@/components/ui/button"
 import { getProductRatingSummaries } from "@/lib/reviews"
+import { generateFAQSchema } from "@/lib/seo/structured-data"
 import { getWhatsAppUrl, SITE_CONFIG } from "@/lib/site-config"
 import {
   ArrowRight,
   CheckCircle2,
   Flame,
   Leaf,
+  MapPin,
   MessageCircle,
   PackageCheck,
   ShieldCheck,
@@ -35,6 +37,9 @@ export const metadata: Metadata = {
     "buffalo desi ghee online",
     "raw honey pakistan",
   ],
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     title: "Organic Bazaar - Pure Pakistani Bilona Desi Ghee & Organic Pantry",
     description:
@@ -78,6 +83,28 @@ const BILONA_STEPS = [
       "Slow-clarified in small batches and double-sealed in tamper-evident packaging for safe courier delivery anywhere in Pakistan.",
     icon: PackageCheck,
   },
+]
+
+const HOME_FAQS = [
+  {
+    q: "What makes Bilona Desi Ghee better than commercial cream ghee or banaspati?",
+    a: "Bilona Desi Ghee is made by culturing whole grass-fed milk into dahi and churning makkhan before slow-clarifying, preserving fat-soluble vitamins A, D, E, K, natural danedar texture, and zero trans-fats compared to hydrogenated banaspati.",
+  },
+  {
+    q: "How do I order pure Desi Ghee or Honey from Organic Bazaar?",
+    a: "Click Order on WhatsApp on any product or cart summary to send a complete itemized message directly to +92 337 5867343 — no complex forms required.",
+  },
+  {
+    q: "Which cities in Pakistan do you deliver to and what are the charges?",
+    a: "We deliver nationwide across Lahore, Islamabad, Rawalpindi, Karachi, Faisalabad, Multan, Peshawar, Sialkot, and surrounding cities. Standard delivery is Rs.150 and FREE over Rs.1,500.",
+  },
+]
+
+const DELIVERY_CITIES = [
+  { city: "Lahore & Central Punjab", eta: "Same / Next-Day & 1-2 Days" },
+  { city: "Islamabad & Rawalpindi", eta: "1-2 Business Days (Express)" },
+  { city: "Karachi & Hyderabad", eta: "1-3 Business Days Nationwide" },
+  { city: "Faisalabad, Multan, Peshawar & All Pakistan", eta: "3-5 Business Days Standard" },
 ]
 
 export default async function HomePage() {
@@ -393,6 +420,91 @@ export default async function HomePage() {
           </div>
         </section>
 
+        {/* GEO Comparison Table & Nationwide Delivery Coverage */}
+        <section className="py-16 md:py-20 bg-muted/20 border-y border-border/40">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+            <div className="max-w-4xl mx-auto">
+              <div className="text-center mb-8 space-y-2">
+                <h2 className="text-2xl md:text-3xl font-bold text-foreground">
+                  Organic Bazaar Bilona Ghee vs. Commercial &amp; Banaspati Ghee
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  How traditional whole-curd Bilona ghee compares with factory cream ghee and hydrogenated vegetable oil
+                </p>
+              </div>
+              <div className="overflow-x-auto rounded-xl border border-border/60 bg-card shadow-xs">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-muted/60 text-foreground border-b border-border/60">
+                    <tr>
+                      <th className="p-4 font-semibold">Quality Factor</th>
+                      <th className="p-4 font-semibold text-primary">Organic Bazaar Bilona</th>
+                      <th className="p-4 font-semibold text-muted-foreground">Commercial / Banaspati</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/50">
+                    <tr>
+                      <td className="p-4 font-medium">Raw Material</td>
+                      <td className="p-4 text-foreground">Whole grass-fed cow &amp; buffalo milk cultured into dahi</td>
+                      <td className="p-4 text-muted-foreground">Industrial separated cream or palm/vegetable oils</td>
+                    </tr>
+                    <tr>
+                      <td className="p-4 font-medium">Texture &amp; Aroma</td>
+                      <td className="p-4 text-foreground">Natural golden/ivory danedar grains &amp; mild nutty aroma</td>
+                      <td className="p-4 text-muted-foreground">Smooth paste with artificial ghee essence</td>
+                    </tr>
+                    <tr>
+                      <td className="p-4 font-medium">Additives &amp; Trans Fats</td>
+                      <td className="p-4 text-foreground">0% palm oil, 0% preservatives, 0% artificial color</td>
+                      <td className="p-4 text-muted-foreground">Often blended or hydrogenated with trans fats</td>
+                    </tr>
+                    <tr>
+                      <td className="p-4 font-medium">Smoke Point &amp; Digestion</td>
+                      <td className="p-4 text-foreground">High smoke point (~250&deg;C), rich in natural butyric acid</td>
+                      <td className="p-4 text-muted-foreground">Heavy digestion &amp; processed lipid profile</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+              <div className="rounded-xl border border-border/60 bg-card p-6 space-y-4">
+                <div className="flex items-center gap-2 text-primary font-semibold text-sm">
+                  <MapPin className="w-4 h-4" />
+                  Nationwide Delivery Across Pakistan
+                </div>
+                <h2 className="text-2xl font-bold text-foreground">Direct Dispatch from Lahore to Your City</h2>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Every jar is packed in cushioned, leak-proof sealed packaging and dispatched across Pakistan. Orders above Rs.1,500 qualify for FREE Standard Nationwide Delivery.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                  {DELIVERY_CITIES.map((item) => (
+                    <div key={item.city} className="rounded-lg bg-muted/40 border border-border/50 p-3">
+                      <p className="font-semibold text-xs text-foreground">{item.city}</p>
+                      <p className="text-xs text-primary mt-0.5">{item.eta}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-border/60 bg-card p-6 space-y-4">
+                <h2 className="text-2xl font-bold text-foreground">Common Buyer Questions</h2>
+                <div className="space-y-4">
+                  {HOME_FAQS.map((item) => (
+                    <div key={item.q} className="border-b border-border/40 pb-3 last:border-b-0 last:pb-0">
+                      <h3 className="font-semibold text-sm text-foreground mb-1">{item.q}</h3>
+                      <p className="text-xs text-muted-foreground leading-relaxed">{item.a}</p>
+                    </div>
+                  ))}
+                </div>
+                <Link href="/faq" className="inline-flex items-center text-xs font-semibold text-primary hover:underline">
+                  View all FAQs <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Live Blog Preview Section */}
         <section className="py-16 md:py-20 bg-muted/15">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -474,6 +586,11 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
+
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(generateFAQSchema(HOME_FAQS)) }}
+        />
       </main>
     )
   } catch (error) {

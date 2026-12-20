@@ -1,10 +1,15 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 import { CheckoutForm } from "@/components/checkout-form"
 import { SITE_CONFIG } from "@/lib/site-config"
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "WhatsApp Order Checkout | Organic Bazaar Pakistan",
   description: "Send your complete Organic Bazaar order directly via WhatsApp.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 }
 
 export default function CheckoutPage() {

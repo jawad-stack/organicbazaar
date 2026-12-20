@@ -40,6 +40,7 @@ export function resolveProductSeoMeta(product: {
   description: string
   seoTitle?: string
   seoDescription?: string
+  seoKeywords?: string[]
 }) {
   const displayName = cleanDisplayTitle(product.name)
   const rawSeoTitle = (product.seoTitle || "").trim()
@@ -48,11 +49,20 @@ export function resolveProductSeoMeta(product: {
   const isStaleTitle = !rawSeoTitle || STALE_TEMPLATE_PATTERNS.some((re) => re.test(rawSeoTitle))
   const isStaleDesc = !rawSeoDesc || STALE_TEMPLATE_PATTERNS.some((re) => re.test(rawSeoDesc))
 
+  const cleanKeywords = Array.isArray(product.seoKeywords)
+    ? product.seoKeywords.filter((kw) => typeof kw === "string" && kw.trim() && !STALE_TEMPLATE_PATTERNS.some((re) => re.test(kw)))
+    : []
+
+  const cleanDesc = product.description.replace(/almond butter/gi, displayName)
+
   return {
-    title: isStaleTitle ? `${displayName} | Organic Bazaar` : rawSeoTitle,
-    description: isStaleDesc ? product.description : rawSeoDesc,
+    title: isStaleTitle ? `${displayName} | ${SITE_NAME}` : rawSeoTitle,
+    description: (isStaleDesc ? cleanDesc : rawSeoDesc).slice(0, 160),
+    keywords: cleanKeywords.length > 0 ? cleanKeywords : [displayName, "Pure Desi Ghee Pakistan", "Organic Bazaar"],
   }
 }
+
+const SITE_NAME = "Organic Bazaar"
 
 export function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
