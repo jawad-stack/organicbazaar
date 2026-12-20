@@ -1,7 +1,18 @@
 import { NextResponse } from "next/server"
+import {
+  attachAdminCookie,
+  clearAdminCookie,
+  getAdminCredentials,
+  isAdminAuthenticated,
+} from "@/lib/auth/admin"
 
-const ADMIN_USER = process.env.ADMIN_USER || "admin"
-const ADMIN_PASS = process.env.ADMIN_PASS || "password123"
+export async function GET(request: Request) {
+  const authenticated = await isAdminAuthenticated(request)
+  if (!authenticated) {
+    return NextResponse.json({ authenticated: false }, { status: 401 })
+  }
+  return NextResponse.json({ authenticated: true })
+}
 
 export async function POST(request: Request) {
   try {
@@ -12,13 +23,20 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Missing credentials" }, { status: 400 })
     }
 
-    if (username === ADMIN_USER && password === ADMIN_PASS) {
-      return NextResponse.json({ ok: true })
+    const admin = getAdminCredentials()
+    if (username === admin.username && password === admin.password) {
+      const response = NextResponse.json({ ok: true })
+      return attachAdminCookie(response, username)
     }
 
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   } catch (error) {
-    console.error('Auth verify error', error)
-    return NextResponse.json({ error: 'Verification failed' }, { status: 500 })
+    console.error("Auth verify error", error)
+    return NextResponse.json({ error: "Verification failed" }, { status: 500 })
   }
+}
+
+export async function DELETE() {
+  const response = NextResponse.json({ ok: true })
+  return clearAdminCookie(response)
 }

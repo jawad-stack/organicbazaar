@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server"
 import { connectDB } from "@/lib/db/connection"
 import { Product } from "@/lib/db/models/product"
+import { requireAdmin } from "@/lib/auth/admin"
 
 export async function GET(request: Request) {
   try {
+    const authError = await requireAdmin(request)
+    if (authError) return authError
+
     await connectDB()
 
     const { searchParams } = new URL(request.url)
@@ -41,6 +45,9 @@ export async function GET(request: Request) {
       categories: Array.isArray(p.categories) ? p.categories : [],
       variants: Array.isArray(p.variants) ? p.variants : [],
       images: Array.isArray(p.images) ? p.images : [],
+      seoTitle: p.seoTitle || "",
+      seoDescription: p.seoDescription || "",
+      seoKeywords: Array.isArray(p.seoKeywords) ? p.seoKeywords : [],
     }))
 
     return NextResponse.json({ products: serialized, total })
@@ -58,6 +65,9 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const authError = await requireAdmin(request)
+    if (authError) return authError
+
     await connectDB()
 
     const body = await request.json()
@@ -86,6 +96,9 @@ export async function POST(request: Request) {
       status: body.status || "active",
       variants: Array.isArray(body.variants) && body.variants.length > 0 ? body.variants : [{ price: 0, stock: 0 }],
       images: Array.isArray(body.images) ? body.images : [],
+      seoTitle: body.seoTitle || undefined,
+      seoDescription: body.seoDescription || undefined,
+      seoKeywords: Array.isArray(body.seoKeywords) ? body.seoKeywords : [],
     })
 
     await product.save()

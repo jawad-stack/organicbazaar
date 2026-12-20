@@ -64,7 +64,6 @@ const productSchema = new Schema<IProduct>(
       required: true,
       unique: true,
       sparse: true,
-      index: true,
     },
     description: { type: String, required: true },
     images: [cloudinaryImageSchema], // Updated from [String] to [cloudinaryImageSchema]

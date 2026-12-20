@@ -1,17 +1,21 @@
+import type { Metadata } from "next"
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
 import { CheckoutForm } from "@/components/checkout-form"
+import { SITE_CONFIG } from "@/lib/site-config"
 
-export const metadata = {
-  title: "Checkout - Organic Store",
-  description: "Complete your order",
+export const metadata: Metadata = {
+  title: "WhatsApp Order Checkout | Organic Bazaar Pakistan",
+  description: "Send your complete Organic Bazaar order directly via WhatsApp.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 }
 
 export default function CheckoutPage() {
   return (
     <main className="min-h-screen bg-background">
       <div className="max-w-7xl mx-auto px-4 py-8 md:py-12">
-        {/* Breadcrumb */}
         <nav className="mb-8 text-sm">
           <Link href="/" className="text-primary hover:underline">
             Home
@@ -21,32 +25,31 @@ export default function CheckoutPage() {
             Cart
           </Link>
           <span className="mx-2 text-muted-foreground">/</span>
-          <span className="text-foreground">Checkout</span>
+          <span className="text-foreground">Order on WhatsApp</span>
         </nav>
 
-        <h1 className="text-4xl font-bold text-foreground mb-8">Checkout</h1>
+        <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-8">Complete Order on WhatsApp</h1>
 
-        {/* Checkout Form */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2">
             <CheckoutForm />
           </div>
 
-          {/* Cart Summary Sidebar */}
           <div className="lg:col-span-1">
-            <div className="sticky top-20 bg-muted/50 p-6 rounded-lg border">
-              <h3 className="font-semibold text-lg mb-4">Order Details</h3>
-              <p className="text-sm text-muted-foreground mb-4">
-                Review your items and shipping address before placing your order.
-              </p>
-              <p className="text-sm text-muted-foreground mb-4">
-                ✓ Secure checkout with encrypted payment
-              </p>
-              <p className="text-sm text-muted-foreground mb-4">
-                ✓ Free shipping on orders over Rs.1500
+            <div className="sticky top-20 bg-muted/50 p-6 rounded-xl border border-border/60 space-y-3">
+              <h3 className="font-semibold text-lg">Fast WhatsApp Ordering</h3>
+              <p className="text-sm text-muted-foreground">
+                No complicated checkout or card required. Clicking Order opens WhatsApp directly to{" "}
+                <strong className="text-foreground">{SITE_CONFIG.whatsappDisplay}</strong> with your complete product details pre-filled.
               </p>
               <p className="text-sm text-muted-foreground">
-                ✓ Money-back guarantee
+                &#10003; Instant human confirmation on WhatsApp
+              </p>
+              <p className="text-sm text-muted-foreground">
+                &#10003; Free Standard Delivery over Rs.1,500
+              </p>
+              <p className="text-sm text-muted-foreground">
+                &#10003; Tamper-sealed leak-proof jars nationwide
               </p>
             </div>
           </div>

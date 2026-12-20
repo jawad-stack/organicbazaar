@@ -1,473 +1,248 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import type React from "react"
+import { useState } from "react"
+import Link from "next/link"
+import { MessageCircle } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Card } from "@/components/ui/card"
+import { useCart } from "@/lib/cart-context"
+import { formatCurrency } from "@/lib/format"
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Card } from "@/components/ui/card";
-import { useCart } from "@/lib/cart-context";
+  calculateShippingCost,
+  PAKISTAN_PROVINCES,
+  SHIPPING_METHODS,
+  SITE_CONFIG,
+  type ShippingMethodId,
+} from "@/lib/site-config"
+import { buildWhatsAppOrderUrl } from "@/lib/whatsapp"
 
-interface CheckoutFormData {
-  // Customer Info
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-
-  // Shipping Address
-  shippingStreet: string;
-  shippingCity: string;
-  shippingState: string;
-  shippingPostalCode: string;
-  shippingCountry: string;
-
-  // Billing Address (optional)
-  sameAsBilling: boolean;
-  billingStreet: string;
-  billingCity: string;
-  billingState: string;
-  billingPostalCode: string;
-  billingCountry: string;
-
-  // Shipping Method
-  shippingMethod: "standard" | "express" | "overnight";
-  deliveryNotes: string;
+interface WhatsAppCheckoutState {
+  fullName: string
+  phone: string
+  city: string
+  province: string
+  streetAddress: string
+  shippingMethod: ShippingMethodId
+  notes: string
 }
 
-const SHIPPING_COSTS = {
-  standard: 149.99,
-  express: 249.99,
-  overnight: 499.99,
-};
-
 export function CheckoutForm() {
-  const { items, getTotal, clearCart } = useCart();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
-
-  const [formData, setFormData] = useState<CheckoutFormData>({
-    firstName: "",
-    lastName: "",
-    email: "",
+  const { items, getTotal } = useCart()
+  const [formData, setFormData] = useState<WhatsAppCheckoutState>({
+    fullName: "",
     phone: "",
-    shippingStreet: "",
-    shippingCity: "",
-    shippingState: "",
-    shippingPostalCode: "",
-    shippingCountry: "United States",
-    sameAsBilling: true,
-    billingStreet: "",
-    billingCity: "",
-    billingState: "",
-    billingPostalCode: "",
-    billingCountry: "United States",
+    city: "",
+    province: "Punjab",
+    streetAddress: "",
     shippingMethod: "standard",
-    deliveryNotes: "",
-  });
+    notes: "",
+  })
 
-  const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+  const subtotal = getTotal()
+  const shippingCost = calculateShippingCost(formData.shippingMethod, subtotal)
+  const total = subtotal + shippingCost
 
-  const handleSelectChange = (name: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+  const whatsappUrl = buildWhatsAppOrderUrl(
+    items.map((item) => ({
+      productName: item.productName,
+      variantName: item.variantName,
+      price: item.price,
+      quantity: item.quantity,
+      sku: item.sku,
+    })),
+    {
+      fullName: formData.fullName,
+      phone: formData.phone,
+      city: formData.city,
+      province: formData.province,
+      streetAddress: formData.streetAddress,
+      shippingMethod: formData.shippingMethod,
+      notes: formData.notes,
+    },
+  )
 
-  const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData((prev) => ({ ...prev, sameAsBilling: e.target.checked }));
-  };
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (items.length === 0) return
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer")
+  }
 
-  const subtotal = getTotal();
-  const shippingCost = SHIPPING_COSTS[formData.shippingMethod];
-  const total = subtotal + (subtotal < 1500 || formData.shippingMethod !== "standard" ? shippingCost : 0);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setLoading(true);
-
-    try {
-      // Validate required fields
-      if (
-        !formData.firstName ||
-        !formData.lastName ||
-        !formData.email ||
-        !formData.phone ||
-        !formData.shippingStreet ||
-        !formData.shippingCity ||
-        !formData.shippingState ||
-        !formData.shippingPostalCode
-      ) {
-        throw new Error("Please fill in all required fields");
-      }
-
-      if (items.length === 0) {
-        throw new Error("Your cart is empty");
-      }
-
-      // Submit order
-      const response = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          lineItems: items,
-          subtotal,
-          shippingCost,
-          total,
-          customerEmail: formData.email,
-          customerPhone: formData.phone,
-          customerFirstName: formData.firstName,
-          customerLastName: formData.lastName,
-          shippingAddress: {
-            street: formData.shippingStreet,
-            city: formData.shippingCity,
-            state: formData.shippingState,
-            postalCode: formData.shippingPostalCode,
-            country: formData.shippingCountry,
-          },
-          billingAddress: formData.sameAsBilling
-            ? null
-            : {
-                street: formData.billingStreet,
-                city: formData.billingCity,
-                state: formData.billingState,
-                postalCode: formData.billingPostalCode,
-                country: formData.billingCountry,
-              },
-          shippingMethod: formData.shippingMethod,
-          deliveryNotes: formData.deliveryNotes,
-        }),
-      });
-
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.error || "Failed to create order");
-      }
-
-      const { orderId } = await response.json();
-
-      setSuccess(true);
-      clearCart();
-
-      // Redirect to order confirmation
-      setTimeout(() => {
-        window.location.href = `/order-confirmation?orderId=${orderId}`;
-      }, 1500);
-    } catch (err: any) {
-      console.error("Checkout error:", err);
-      setError(err.message || "An error occurred during checkout");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (success) {
+  if (items.length === 0) {
     return (
-      <Card className="p-8 text-center">
-        <h2 className="text-2xl font-bold text-green-600 mb-4">
-          ✓ Order Submitted!
-        </h2>
+      <Card className="p-8 text-center space-y-4">
+        <h2 className="text-2xl font-bold text-foreground">Your Cart is Empty</h2>
         <p className="text-muted-foreground">
-          Redirecting to order confirmation...
+          Add products to your cart or tap &ldquo;Order on WhatsApp&rdquo; on any product to send your order directly.
         </p>
+        <Button asChild size="lg">
+          <Link href="/products">Browse Products</Link>
+        </Button>
       </Card>
-    );
+    )
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
-      {error && (
-        <div className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg">
-          {error}
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <Card className="p-6 space-y-4">
+        <div>
+          <h3 className="text-lg font-semibold text-foreground">Delivery Details (Optional)</h3>
+          <p className="text-xs text-muted-foreground mt-1">
+            Fill in your address to pre-fill the WhatsApp message, or click Order immediately to send your cart.
+          </p>
         </div>
-      )}
 
-      {/* Customer Information */}
-      <Card className="p-6">
-        <h3 className="text-lg font-semibold mb-4">Customer Information</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <Label htmlFor="firstName">First Name *</Label>
+            <Label htmlFor="fullName">Your Name</Label>
             <Input
-              id="firstName"
-              name="firstName"
-              value={formData.firstName}
-              onChange={handleInputChange}
-              required
+              id="fullName"
+              placeholder="e.g., Ahmad Raza"
+              value={formData.fullName}
+              onChange={(e) => setFormData((prev) => ({ ...prev, fullName: e.target.value }))}
             />
           </div>
           <div>
-            <Label htmlFor="lastName">Last Name *</Label>
-            <Input
-              id="lastName"
-              name="lastName"
-              value={formData.lastName}
-              onChange={handleInputChange}
-              required
-            />
-          </div>
-          <div>
-            <Label htmlFor="email">Email Address *</Label>
-            <Input
-              id="email"
-              name="email"
-              type="email"
-              value={formData.email}
-              onChange={handleInputChange}
-              required
-            />
-          </div>
-          <div>
-            <Label htmlFor="phone">Phone Number *</Label>
+            <Label htmlFor="phone">Mobile / WhatsApp Number</Label>
             <Input
               id="phone"
-              name="phone"
+              placeholder="+92 3XX XXXXXXX"
               value={formData.phone}
-              onChange={handleInputChange}
-              required
+              onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
             />
           </div>
         </div>
-      </Card>
 
-      {/* Shipping Address */}
-      <Card className="p-6">
-        <h3 className="text-lg font-semibold mb-4">Shipping Address</h3>
-        <div className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <Label htmlFor="shippingStreet">Street Address *</Label>
+            <Label htmlFor="city">City</Label>
             <Input
-              id="shippingStreet"
-              name="shippingStreet"
-              value={formData.shippingStreet}
-              onChange={handleInputChange}
-              required
+              id="city"
+              placeholder="e.g., Lahore, Islamabad, Karachi"
+              value={formData.city}
+              onChange={(e) => setFormData((prev) => ({ ...prev, city: e.target.value }))}
             />
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <Label htmlFor="shippingCity">City *</Label>
-              <Input
-                id="shippingCity"
-                name="shippingCity"
-                value={formData.shippingCity}
-                onChange={handleInputChange}
-                required
-              />
-            </div>
-            <div>
-              <Label htmlFor="shippingState">State/Province *</Label>
-              <Input
-                id="shippingState"
-                name="shippingState"
-                value={formData.shippingState}
-                onChange={handleInputChange}
-                required
-              />
-            </div>
-            <div>
-              <Label htmlFor="shippingPostalCode">Postal Code *</Label>
-              <Input
-                id="shippingPostalCode"
-                name="shippingPostalCode"
-                value={formData.shippingPostalCode}
-                onChange={handleInputChange}
-                required
-              />
-            </div>
           </div>
           <div>
-            <Label htmlFor="shippingCountry">Country</Label>
-            <Input
-              id="shippingCountry"
-              name="shippingCountry"
-              value={formData.shippingCountry}
-              onChange={handleInputChange}
-            />
-          </div>
-        </div>
-      </Card>
-
-      {/* Billing Address */}
-      <Card className="p-6">
-        <div className="flex items-center mb-4">
-          <input
-            id="sameAsBilling"
-            name="sameAsBilling"
-            type="checkbox"
-            checked={formData.sameAsBilling}
-            onChange={handleCheckboxChange}
-            className="w-4 h-4"
-          />
-          <Label htmlFor="sameAsBilling" className="ml-2 cursor-pointer">
-            Billing address same as shipping
-          </Label>
-        </div>
-
-        {!formData.sameAsBilling && (
-          <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Billing Address</h3>
-            <div>
-              <Label htmlFor="billingStreet">Street Address *</Label>
-              <Input
-                id="billingStreet"
-                name="billingStreet"
-                value={formData.billingStreet}
-                onChange={handleInputChange}
-                required={!formData.sameAsBilling}
-              />
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <Label htmlFor="billingCity">City *</Label>
-                <Input
-                  id="billingCity"
-                  name="billingCity"
-                  value={formData.billingCity}
-                  onChange={handleInputChange}
-                  required={!formData.sameAsBilling}
-                />
-              </div>
-              <div>
-                <Label htmlFor="billingState">State/Province *</Label>
-                <Input
-                  id="billingState"
-                  name="billingState"
-                  value={formData.billingState}
-                  onChange={handleInputChange}
-                  required={!formData.sameAsBilling}
-                />
-              </div>
-              <div>
-                <Label htmlFor="billingPostalCode">Postal Code *</Label>
-                <Input
-                  id="billingPostalCode"
-                  name="billingPostalCode"
-                  value={formData.billingPostalCode}
-                  onChange={handleInputChange}
-                  required={!formData.sameAsBilling}
-                />
-              </div>
-            </div>
-            <div>
-              <Label htmlFor="billingCountry">Country</Label>
-              <Input
-                id="billingCountry"
-                name="billingCountry"
-                value={formData.billingCountry}
-                onChange={handleInputChange}
-              />
-            </div>
-          </div>
-        )}
-      </Card>
-
-      {/* Shipping Method */}
-      <Card className="p-6">
-        <h3 className="text-lg font-semibold mb-4">Shipping Method</h3>
-        <div className="space-y-3">
-          {Object.entries(SHIPPING_COSTS).map(([method, cost]) => (
-            <label
-              key={method}
-              className="flex items-center cursor-pointer p-3 border rounded hover:bg-muted"
+            <Label htmlFor="province">Province / Region</Label>
+            <Select
+              value={formData.province}
+              onValueChange={(value) => setFormData((prev) => ({ ...prev, province: value }))}
             >
-              <input
-                type="radio"
-                name="shippingMethod"
-                value={method}
-                checked={formData.shippingMethod === method}
-                onChange={(e) =>
-                  handleSelectChange("shippingMethod", e.target.value)
-                }
-                className="w-4 h-4"
-              />
-              <span className="ml-3 flex-1 capitalize">
-                {method === "standard"
-                  ? "Standard (5-7 business days)"
-                  : method === "express"
-                  ? "Express (2-3 business days)"
-                  : "Overnight Delivery"}
-              </span>
-              <span className="font-semibold text-primary">
-                Rs.{cost.toFixed(2)}
-              </span>
-            </label>
-          ))}
+              <SelectTrigger id="province">
+                <SelectValue placeholder="Select province" />
+              </SelectTrigger>
+              <SelectContent>
+                {PAKISTAN_PROVINCES.map((prov) => (
+                  <SelectItem key={prov} value={prov}>
+                    {prov}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
-        <div className="mt-4">
-          <Label htmlFor="deliveryNotes">
-            Delivery Instructions (Optional)
-          </Label>
+        <div>
+          <Label htmlFor="streetAddress">Delivery Address</Label>
+          <Input
+            id="streetAddress"
+            placeholder="House / Street / Block / Area"
+            value={formData.streetAddress}
+            onChange={(e) => setFormData((prev) => ({ ...prev, streetAddress: e.target.value }))}
+          />
+        </div>
+
+        <div>
+          <Label className="mb-2 block">Delivery Speed</Label>
+          <div className="space-y-2.5">
+            {Object.values(SHIPPING_METHODS).map((method) => {
+              const cost = method.freeOverThreshold && subtotal >= SITE_CONFIG.freeShippingThreshold ? 0 : method.cost
+              return (
+                <label
+                  key={method.id}
+                  className={`flex items-center cursor-pointer p-3 border rounded-lg transition-colors ${
+                    formData.shippingMethod === method.id ? "border-primary bg-primary/5" : "hover:bg-muted/50"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="shippingMethod"
+                    value={method.id}
+                    checked={formData.shippingMethod === method.id}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, shippingMethod: e.target.value as ShippingMethodId }))
+                    }
+                    className="w-4 h-4 accent-primary"
+                  />
+                  <div className="ml-3 flex-1">
+                    <div className="font-medium text-sm text-foreground">{method.label}</div>
+                    <div className="text-xs text-muted-foreground">{method.eta}</div>
+                  </div>
+                  <span className="font-semibold text-primary text-sm">
+                    {cost === 0 ? "FREE" : formatCurrency(cost)}
+                  </span>
+                </label>
+              )
+            })}
+          </div>
+        </div>
+
+        <div>
+          <Label htmlFor="notes">Order Notes (Optional)</Label>
           <Textarea
-            id="deliveryNotes"
-            name="deliveryNotes"
-            value={formData.deliveryNotes}
-            onChange={handleInputChange}
-            placeholder="e.g., Leave at front door, ring doorbell twice..."
-            rows={3}
+            id="notes"
+            rows={2}
+            placeholder="Preferred delivery timing or special instructions..."
+            value={formData.notes}
+            onChange={(e) => setFormData((prev) => ({ ...prev, notes: e.target.value }))}
           />
         </div>
       </Card>
 
-      {/* Order Summary */}
-      <Card className="p-6 bg-muted/50">
-        <h3 className="text-lg font-semibold mb-4">Order Summary</h3>
+      <Card className="p-6 bg-muted/40">
+        <h3 className="text-lg font-semibold mb-4">Complete Order Breakdown</h3>
         <div className="space-y-2 mb-4">
           {items.map((item) => (
-            <div
-              key={`${item.productId}-${item.variantId}`}
-              className="flex justify-between text-sm"
-            >
+            <div key={`${item.productId}-${item.variantId}`} className="flex justify-between text-sm">
               <span>
-                {item.productName} x {item.quantity}
+                {item.productName} ({item.variantName}) &times; {item.quantity}
               </span>
-              <span>Rs.{(item.price * item.quantity).toFixed(2)}</span>
+              <span className="font-medium">{formatCurrency(item.price * item.quantity)}</span>
             </div>
           ))}
         </div>
-        <div className="border-t pt-4 space-y-2">
+        <div className="border-t pt-4 space-y-2 text-sm">
           <div className="flex justify-between">
             <span>Subtotal:</span>
-            <span>Rs.{subtotal.toFixed(2)}</span>
+            <span>{formatCurrency(subtotal)}</span>
           </div>
           <div className="flex justify-between">
-            <span>
-              Shipping ({formData.shippingMethod}){" "}
-              {subtotal > 1500 && formData.shippingMethod === "standard" ? "FREE" : ""}
-            </span>
-            <span className={subtotal > 1500 && formData.shippingMethod === "standard" ? "line-through" : ""}>
-              Rs.{shippingCost.toFixed(2)}
+            <span>Delivery ({SHIPPING_METHODS[formData.shippingMethod].label}):</span>
+            <span className="font-medium text-primary">
+              {shippingCost === 0 ? "FREE" : formatCurrency(shippingCost)}
             </span>
           </div>
           <div className="flex justify-between text-lg font-bold border-t pt-2">
-            <span>Total:</span>
-            <span>Rs.{total.toFixed(2)}</span>
+            <span>Total Payable:</span>
+            <span>{formatCurrency(total)}</span>
           </div>
         </div>
       </Card>
 
-      {/* Submit Button */}
-      <Button
-        type="submit"
-        size="lg"
-        className="w-full"
-        disabled={loading || items.length === 0}
+      <a
+        href={whatsappUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white px-6 py-4 text-base font-semibold shadow-md transition-colors"
       >
-        {loading ? "Processing Order..." : "Place Order"}
-      </Button>
+        <MessageCircle className="w-5 h-5" />
+        Order on WhatsApp ({formatCurrency(total)}) &rarr; {SITE_CONFIG.whatsappDisplay}
+      </a>
     </form>
-  );
+  )
 }

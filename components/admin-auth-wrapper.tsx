@@ -1,38 +1,50 @@
 "use client"
 
 import type React from "react"
-
 import { useState, useEffect } from "react"
-import { useRouter, usePathname } from "next/navigation"
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Lock } from "lucide-react"
+import { Card } from "@/components/ui/card"
+import { Lock, LogOut, Package, FileText, Upload, ExternalLink } from "lucide-react"
 
-interface AdminAuthWrapperProps {
-  children: React.ReactNode
-}
-
-export function AdminAuthWrapper({ children }: AdminAuthWrapperProps) {
-  const router = useRouter()
-  const pathname = usePathname()
+export function AdminAuthWrapper({ children }: { children: React.ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
-  const [isLoading, setIsLoading] = useState(true)
+  const [checking, setChecking] = useState(true)
   const [username, setUsername] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
+  const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    const auth = sessionStorage.getItem("adminAuth")
-    if (auth) {
-      setIsAuthenticated(true)
+    let active = true
+    async function verifySession() {
+      try {
+        const res = await fetch("/api/admin/verify", { method: "GET" })
+        if (active && res.ok) {
+          sessionStorage.setItem("adminAuth", "true")
+          setIsAuthenticated(true)
+        } else if (active) {
+          sessionStorage.removeItem("adminAuth")
+          setIsAuthenticated(false)
+        }
+      } catch {
+        if (active) setIsAuthenticated(false)
+      } finally {
+        if (active) setChecking(false)
+      }
     }
-    setIsLoading(false)
+    verifySession()
+    return () => {
+      active = false
+    }
   }, [])
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setError("")
+    setLoading(true)
 
     try {
       const response = await fetch("/api/admin/verify", {
@@ -44,30 +56,30 @@ export function AdminAuthWrapper({ children }: AdminAuthWrapperProps) {
       if (response.ok) {
         sessionStorage.setItem("adminAuth", "true")
         setIsAuthenticated(true)
-        setUsername("")
         setPassword("")
       } else {
-        const data = await response.json()
-        setError(data.error || "Invalid credentials")
+        setError("Invalid username or password")
       }
     } catch {
-      setError("Authentication failed")
+      setError("Authentication failed. Please try again.")
+    } finally {
+      setLoading(false)
     }
   }
 
-  const handleLogout = () => {
-    sessionStorage.removeItem("adminAuth")
-    setIsAuthenticated(false)
-    router.push("/")
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/admin/verify", { method: "DELETE" })
+    } finally {
+      sessionStorage.removeItem("adminAuth")
+      setIsAuthenticated(false)
+    }
   }
 
-  if (isLoading) {
+  if (checking) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-          <div className="w-8 h-8 border-4 border-border rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-muted-foreground">Loading...</p>
-        </div>
+        <p className="text-sm text-muted-foreground">Verifying admin session...</p>
       </div>
     )
   }
@@ -75,66 +87,94 @@ export function AdminAuthWrapper({ children }: AdminAuthWrapperProps) {
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background px-4">
-        <div className="w-full max-w-md space-y-6">
-          <div className="text-center space-y-2">
-            <div className="flex justify-center mb-4">
-              <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
-                <Lock className="w-6 h-6 text-primary" />
-              </div>
+        <Card className="w-full max-w-md p-8 border-primary/20 shadow-lg">
+          <div className="flex flex-col items-center mb-6">
+            <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-3">
+              <Lock className="w-6 h-6 text-primary" />
             </div>
-            <h1 className="text-3xl font-bold text-foreground">Admin Access</h1>
-            <p className="text-sm text-muted-foreground">Please authenticate to access the admin panel</p>
+            <h1 className="text-2xl font-bold text-foreground">Organic Bazaar Admin</h1>
+            <p className="text-sm text-muted-foreground mt-1">Sign in to manage products, blog posts, and uploads</p>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="username">Username</Label>
+            {error && (
+              <div className="p-3 rounded-md bg-destructive/10 border border-destructive/30 text-destructive text-sm">
+                {error}
+              </div>
+            )}
+
+            <div>
+              <Label htmlFor="admin-username">Username</Label>
               <Input
-                id="username"
+                id="admin-username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Enter username"
-                className="bg-card"
+                required
                 autoComplete="username"
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+            <div>
+              <Label htmlFor="admin-password">Password</Label>
               <Input
-                id="password"
+                id="admin-password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter password"
-                className="bg-card"
+                required
                 autoComplete="current-password"
               />
             </div>
 
-            {error && <p className="text-sm text-destructive">{error}</p>}
-
-            <Button type="submit" className="w-full bg-gradient-to-r from-primary to-primary/90">
-              Sign In
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? "Signing in..." : "Sign In"}
             </Button>
           </form>
-
-          <p className="text-xs text-center text-muted-foreground">
-            Credentials are configured via ADMIN_USER and ADMIN_PASS environment variables
-          </p>
-        </div>
+        </Card>
       </div>
     )
   }
 
   return (
-    <>
-      {children}
-      <div className="fixed bottom-4 right-4 z-50">
-        <Button onClick={handleLogout} variant="outline" size="sm" className="bg-background">
-          Logout
-        </Button>
+    <div className="min-h-screen bg-background">
+      <div className="border-b border-border/60 bg-muted/30">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-sm font-semibold text-foreground mr-2">Admin Panel</span>
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/admin/products" className="gap-1.5">
+                <Package className="w-4 h-4" />
+                Products
+              </Link>
+            </Button>
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/admin/blog" className="gap-1.5">
+                <FileText className="w-4 h-4" />
+                Blog
+              </Link>
+            </Button>
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/admin/upload" className="gap-1.5">
+                <Upload className="w-4 h-4" />
+                Images
+              </Link>
+            </Button>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button asChild variant="outline" size="sm">
+              <Link href="/" className="gap-1.5">
+                <ExternalLink className="w-3.5 h-3.5" />
+                Storefront
+              </Link>
+            </Button>
+            <Button variant="outline" size="sm" onClick={handleLogout} className="gap-1.5">
+              <LogOut className="w-3.5 h-3.5" />
+              Sign Out
+            </Button>
+          </div>
+        </div>
       </div>
-    </>
+      {children}
+    </div>
   )
 }

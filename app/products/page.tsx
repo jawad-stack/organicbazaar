@@ -1,48 +1,119 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { connectDB } from "@/lib/db/connection"
 import { Product } from "@/lib/db/models/product"
-import { ProductCard } from "@/components/product-card"
-import { Button } from "@/components/ui/button"
-import Link from "next/link"
+import { Collection } from "@/lib/db/models/collection"
+import { ProductsCatalog } from "@/components/products-catalog"
+import { cleanDisplayTitle } from "@/lib/format"
+import { getProductRatingSummaries } from "@/lib/reviews"
+import { generateBreadcrumbSchema } from "@/lib/seo/structured-data"
+import { SITE_CONFIG } from "@/lib/site-config"
+
+export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: "Shop All Products - 100% Organic | Organic Bazaar",
+  title: "Shop All Pure Desi & Organic Products | Organic Bazaar Pakistan",
   description:
-    "Browse our complete selection of 100% certified organic, sustainably sourced products. From wellness to beauty, find premium quality organic items.",
+    "Browse Bilona Cow & Buffalo Desi Ghee, raw honey, desi eggs, homemade achaar, and stone-ground staples ordered directly via WhatsApp across Pakistan.",
   keywords: [
-    "organic products",
-    "buy organic",
-    "sustainable shopping",
-    "eco-friendly products",
-    "natural products",
-    "organic wellness",
+    "buy desi ghee pakistan",
+    "bilona cow ghee",
+    "buffalo desi ghee",
+    "pure organic honey pakistan",
+    "organic pantry pakistan",
   ],
+  alternates: {
+    canonical: "/products",
+  },
   robots: {
     index: true,
     follow: true,
   },
   openGraph: {
-    title: "Shop All Products - 100% Organic | Organic Bazaar",
-    description: "Browse our complete selection of 100% certified organic, sustainably sourced products.",
+    title: "Shop All Pure Desi & Organic Products | Organic Bazaar",
+    description:
+      "Small-batch Bilona Desi Ghee, raw wild honey, and wholesome Pakistani organic staples delivered nationwide.",
     type: "website",
-    url: "https://organicbazaar.online/products",
+    url: `${SITE_CONFIG.url}/products`,
   },
 }
 
-export default async function ProductsPage() {
+interface ProductsPageProps {
+  searchParams: Promise<{ q?: string; collection?: string }>
+}
+
+export default async function ProductsPage({ searchParams }: ProductsPageProps) {
+  const { q = "", collection = "" } = await searchParams
+  const baseUrl = SITE_CONFIG.url.replace(/\/$/, "")
+
   try {
     await connectDB()
-    const products = await Product.find({ status: "active" }).lean()
-    const serializedProducts = products.map((p: any) => ({
-      ...p,
-      _id: String(p._id),
-      variants: p.variants?.map((v: any) => ({ ...v, _id: String(v._id) })),
+    const [products, collections] = await Promise.all([
+      Product.find({ status: "active" }).lean(),
+      Collection.find({}, "name slug").lean(),
+    ])
+
+    const productIds = products.map((p: any) => String(p._id))
+    const ratingMap = await getProductRatingSummaries(productIds)
+
+    const serializedProducts = products.map((p: any) => {
+      const id = String(p._id)
+      const rating = ratingMap[id] || { averageRating: 0, reviewCount: 0 }
+      return {
+        _id: id,
+        name: p.name || "Untitled Product",
+        slug: p.slug,
+        description: p.description || "",
+        images: (p.images || []).map((img: any) => {
+          if (typeof img === "string") return img
+          return { url: img.url }
+        }),
+        variants: (p.variants || []).map((v: any) => ({
+          ...v,
+          _id: String(v._id),
+        })),
+        collectionIds: (p.collections || []).map((cid: any) => String(cid)),
+        averageRating: rating.averageRating,
+        reviewCount: rating.reviewCount,
+      }
+    })
+
+    const serializedCollections = collections.map((c: any) => ({
+      _id: String(c._id),
+      name: c.name,
+      slug: c.slug,
     }))
+
+    const matchedCollection = collection
+      ? serializedCollections.find((c) => c.slug === collection || c._id === collection)?._id || "all"
+      : "all"
+
+    const breadcrumbSchema = generateBreadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Products", path: "/products" },
+    ])
+
+    const collectionPageSchema = {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: "All Products - Organic Bazaar",
+      description: "Browse pure Bilona Desi Ghee, raw honey, and organic pantry products in Pakistan",
+      url: `${baseUrl}/products`,
+      mainEntity: {
+        "@type": "ItemList",
+        numberOfItems: serializedProducts.length,
+        itemListElement: serializedProducts.map((product, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: cleanDisplayTitle(product.name),
+          url: `${baseUrl}/products/${encodeURIComponent(product.slug)}`,
+        })),
+      },
+    }
 
     return (
       <main className="min-h-screen bg-background">
-        {/* Header */}
-        <div className="max-w-7xl mx-auto px-4 py-8">
+        <div className="max-w-7xl mx-auto px-4 pt-8 pb-4">
           <nav className="text-sm mb-6" aria-label="Breadcrumb">
             <Link href="/" className="text-primary hover:underline">
               Home
@@ -53,71 +124,40 @@ export default async function ProductsPage() {
             </span>
           </nav>
 
-          <div className="mb-12">
-            <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-3 text-balance">All Products</h1>
+          <div className="mb-8">
+            <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-3 text-balance">
+              Pure Desi &amp; Organic Pantry
+            </h1>
             <p className="text-lg text-muted-foreground max-w-2xl">
-              Discover our complete selection of 100% organic, sustainably sourced products for a healthier lifestyle
+              Discover small-batch Bilona Desi Ghee, raw honey, farm eggs, and chemical-free everyday essentials with free standard delivery over Rs.1,500 across Pakistan.
             </p>
           </div>
         </div>
 
-        {/* Products Grid */}
-        <section className="max-w-7xl mx-auto px-4 py-12">
-          {products.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {serializedProducts.map((product: any) => (
-                <ProductCard
-                  key={product._id}
-                  id={product._id}
-                  name={product.name}
-                  slug={product.slug}
-                  images={product.images?.map((img: any) => {
-                    const { _id, ...rest } = img
-                    return rest
-                  })}
-                  variants={product.variants}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-12">
-              <p className="text-muted-foreground mb-4">No products available yet.</p>
-              <Button asChild>
-                <Link href="/">Return Home</Link>
-              </Button>
-            </div>
-          )}
+        <section className="max-w-7xl mx-auto px-4 pb-16 pt-2">
+          <ProductsCatalog
+            products={serializedProducts}
+            collections={serializedCollections}
+            initialSearch={q}
+            initialCollection={matchedCollection}
+          />
         </section>
 
-        {/* Organization schema for better SEO */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "CollectionPage",
-              name: "All Products",
-              description: "Browse our complete selection of organic products",
-              url: "https://organicbazaar.online/products",
-              mainEntity: {
-                "@type": "ItemList",
-                itemListElement: serializedProducts.slice(0, 10).map((product: any, index: number) => ({
-                  "@type": "ListItem",
-                  position: index + 1,
-                  name: product.name,
-                  url: `https://organicbazaar.online/products/${product.slug}`,
-                })),
-              },
-            }),
-          }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionPageSchema) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       </main>
     )
   } catch (error) {
-    console.error("Error loading products:", error)
+    console.error("Error fetching products:", error)
     return (
-      <main className="min-h-screen flex items-center justify-center">
-        <p className="text-destructive">Failed to load products. Please try again later.</p>
+      <main className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center p-8">
+          <h1 className="text-2xl font-bold mb-2">Unable to load products</h1>
+          <p className="text-muted-foreground mb-4">Please check your connection and try again.</p>
+          <Link href="/" className="text-primary hover:underline font-medium">
+            Return Home
+          </Link>
+        </div>
       </main>
     )
   }

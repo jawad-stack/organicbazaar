@@ -1,11 +1,14 @@
 import type { Metadata } from "next"
-import { notFound } from "next/navigation"
+import Link from "next/link"
+import { notFound, unstable_rethrow } from "next/navigation"
 import { connectDB } from "@/lib/db/connection"
 import { Collection } from "@/lib/db/models/collection"
 import { Product } from "@/lib/db/models/product"
 import { ProductCard } from "@/components/product-card"
 import { Button } from "@/components/ui/button"
-import Link from "next/link"
+import { getProductRatingSummaries } from "@/lib/reviews"
+import { generateBreadcrumbSchema, generateCollectionSchema } from "@/lib/seo/structured-data"
+import { SITE_CONFIG } from "@/lib/site-config"
 
 interface PageProps {
   params: Promise<{ slug: string }>
@@ -13,27 +16,31 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
+  const decodedSlug = decodeURIComponent(slug)
 
   try {
     await connectDB()
-    const collection = await Collection.findOne({ slug }).lean()
+    const collection = (await Collection.findOne({ slug: { $in: [slug, decodedSlug] } }).lean()) as any
 
     if (!collection) {
       return {
-        title: "Collection Not Found",
+        title: "Collection Not Found | Organic Bazaar",
         description: "The collection you are looking for does not exist.",
       }
     }
 
     return {
-      title: `${collection.name} - 100% Organic Products | Organic Bazaar`,
-      description: collection.description || `Shop our ${collection.name} collection of certified organic products.`,
-      keywords: [collection.name, "organic", "sustainable", ...(collection.seoKeywords || [])],
+      title: `${collection.name} | Organic Bazaar Pakistan`,
+      description: collection.description || `Shop our ${collection.name} collection of pure Pakistani organic products.`,
+      keywords: [collection.name, "organic", "desi ghee", ...(collection.seoKeywords || [])],
+      alternates: {
+        canonical: `/collections/${encodeURIComponent(collection.slug)}`,
+      },
       openGraph: {
         title: collection.name,
         description: collection.description,
         type: "website",
-        url: `https://organicbazaar.online/collections/${slug}`,
+        url: `${SITE_CONFIG.url}/collections/${encodeURIComponent(collection.slug)}`,
         images: collection.image ? [{ url: collection.image, width: 1200, height: 630 }] : [],
       },
       twitter: {
@@ -44,20 +51,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       },
     }
   } catch (error) {
+    console.error("Collection metadata error:", error)
     return {
-      title: "Collection",
-      description: "View collection details",
+      title: "Collection | Organic Bazaar",
+      description: "Browse Organic Bazaar collections",
     }
   }
 }
 
 export default async function CollectionPage({ params }: PageProps) {
   const { slug } = await params
+  const decodedSlug = decodeURIComponent(slug)
 
   try {
     await connectDB()
 
-    const collection = await Collection.findOne({ slug }).lean()
+    const collection = (await Collection.findOne({ slug: { $in: [slug, decodedSlug] } }).lean()) as any
 
     if (!collection) {
       notFound()
@@ -68,20 +77,37 @@ export default async function CollectionPage({ params }: PageProps) {
       status: "active",
     }).lean()
 
-    const serializedProducts = products.map((p: any) => ({
-      ...p,
-      _id: String(p._id),
-      variants: p.variants?.map((v: any) => ({ ...v, _id: String(v._id) })),
-    }))
+    const ratingMap = await getProductRatingSummaries(products.map((p: any) => String(p._id)))
+
+    const serializedProducts = products.map((p: any) => {
+      const id = String(p._id)
+      const rating = ratingMap[id] || { averageRating: 0, reviewCount: 0 }
+      return {
+        ...p,
+        _id: id,
+        variants: p.variants?.map((v: any) => ({ ...v, _id: String(v._id) })) || [],
+        averageRating: rating.averageRating,
+        reviewCount: rating.reviewCount,
+      }
+    })
 
     const safeCollection = { ...collection, _id: String(collection._id) }
+    const collectionSchema = generateCollectionSchema(safeCollection, serializedProducts)
+    const breadcrumbSchema = generateBreadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Products", path: "/products" },
+      { name: safeCollection.name, path: `/collections/${encodeURIComponent(safeCollection.slug)}` },
+    ])
 
     return (
       <main className="min-h-screen bg-background">
-        {/* Breadcrumb */}
         <div className="max-w-7xl mx-auto px-4 py-4 text-sm" aria-label="Breadcrumb">
           <Link href="/" className="text-primary hover:underline">
             Home
+          </Link>
+          <span className="mx-2 text-muted-foreground">/</span>
+          <Link href="/products" className="text-primary hover:underline">
+            Products
           </Link>
           <span className="mx-2 text-muted-foreground">/</span>
           <span className="text-foreground" aria-current="page">
@@ -89,7 +115,6 @@ export default async function CollectionPage({ params }: PageProps) {
           </span>
         </div>
 
-        {/* Collection Header */}
         <section className="bg-gradient-to-br from-primary/5 via-background to-accent/5 py-12 md:py-16">
           <div className="max-w-7xl mx-auto px-4">
             <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4 text-balance">{safeCollection.name}</h1>
@@ -97,7 +122,6 @@ export default async function CollectionPage({ params }: PageProps) {
           </div>
         </section>
 
-        {/* Products Grid */}
         <section className="py-16 md:py-20">
           <div className="max-w-7xl mx-auto px-4">
             {serializedProducts.length > 0 ? (
@@ -110,6 +134,8 @@ export default async function CollectionPage({ params }: PageProps) {
                     slug={product.slug}
                     images={product.images}
                     variants={product.variants}
+                    averageRating={product.averageRating}
+                    reviewCount={product.reviewCount}
                   />
                 ))}
               </div>
@@ -124,29 +150,12 @@ export default async function CollectionPage({ params }: PageProps) {
           </div>
         </section>
 
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Collection",
-              name: safeCollection.name,
-              description: safeCollection.description,
-              image: safeCollection.image,
-              url: `https://organicbazaar.online/collections/${slug}`,
-              numberOfItems: serializedProducts.length,
-              itemListElement: serializedProducts.map((product: any, index: number) => ({
-                "@type": "ListItem",
-                position: index + 1,
-                name: product.name,
-                url: `https://organicbazaar.online/products/${product.slug}`,
-              })),
-            }),
-          }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       </main>
     )
   } catch (error) {
+    unstable_rethrow(error)
     console.error("Error loading collection:", error)
     notFound()
   }

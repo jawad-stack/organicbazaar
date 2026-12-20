@@ -35,6 +35,7 @@ export interface IOrder extends Document {
   shippingMethod: "standard" | "express" | "overnight"
   shippingCost: number
   deliveryNotes?: string
+  paymentMethod: "cod" | "easypaisa_jazzcash" | "bank_transfer"
   paymentStatus: "pending" | "completed" | "failed"
   trackingNumber?: string
   createdAt: Date
@@ -77,6 +78,11 @@ const orderSchema = new Schema<IOrder>(
     shippingMethod: { type: String, enum: ["standard", "express", "overnight"], default: "standard" },
     shippingCost: { type: Number, required: true, default: 0 },
     deliveryNotes: String,
+    paymentMethod: {
+      type: String,
+      enum: ["cod", "easypaisa_jazzcash", "bank_transfer"],
+      default: "cod",
+    },
     paymentStatus: { type: String, enum: ["pending", "completed", "failed"], default: "pending" },
     trackingNumber: String,
   },

@@ -4,7 +4,6 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Loader2, Sparkles, Copy, Check } from "lucide-react"
-import { useToast } from "@/hooks/use-toast"
 
 interface AIContentGeneratorProps {
   type: "product" | "blog"
@@ -18,14 +17,15 @@ export function AIContentGenerator({ type, onContentGenerated }: AIContentGenera
   const [category, setCategory] = useState("")
   const [generatedContent, setGeneratedContent] = useState<any>(null)
   const [copied, setCopied] = useState<string | null>(null)
-  const { toast } = useToast()
+  const [statusMessage, setStatusMessage] = useState<{ type: "error" | "success"; text: string } | null>(null)
 
   const handleGenerate = async () => {
     if (!title.trim()) {
-      toast({ title: "Error", description: "Please enter a title", variant: "destructive" })
+      setStatusMessage({ type: "error", text: "Please enter a title" })
       return
     }
 
+    setStatusMessage(null)
     setIsLoading(true)
     try {
       const endpoint = type === "product" ? "/api/ai/generate-product-content" : "/api/ai/generate-blog-content"
@@ -35,7 +35,7 @@ export function AIContentGenerator({ type, onContentGenerated }: AIContentGenera
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           [type === "product" ? "productTitle" : "blogTitle"]: title,
-          category,
+          [type === "product" ? "productCategory" : "category"]: category,
         }),
       })
 
@@ -45,14 +45,13 @@ export function AIContentGenerator({ type, onContentGenerated }: AIContentGenera
       }
 
       const data = await response.json()
-      setGeneratedContent(data.content)
-      toast({ title: "Success", description: "Content generated successfully" })
+      setGeneratedContent(data)
+      setStatusMessage({ type: "success", text: "Content generated successfully" })
     } catch (error) {
       console.error("Generation error:", error)
-      toast({
-        title: "Error",
-        description: error instanceof Error ? error.message : "Failed to generate content",
-        variant: "destructive",
+      setStatusMessage({
+        type: "error",
+        text: error instanceof Error ? error.message : "Failed to generate content",
       })
     } finally {
       setIsLoading(false)
@@ -87,6 +86,17 @@ export function AIContentGenerator({ type, onContentGenerated }: AIContentGenera
 
       {isOpen && (
         <div className="mt-4 p-4 border border-primary/20 rounded-lg bg-primary/5 space-y-4">
+          {statusMessage && (
+            <div
+              className={`rounded-md px-3 py-2 text-xs font-medium ${
+                statusMessage.type === "error"
+                  ? "bg-destructive/10 text-destructive border border-destructive/20"
+                  : "bg-primary/10 text-primary border border-primary/20"
+              }`}
+            >
+              {statusMessage.text}
+            </div>
+          )}
           {!generatedContent ? (
             <>
               <div>

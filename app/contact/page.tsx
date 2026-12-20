@@ -1,113 +1,108 @@
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
+import type { Metadata } from "next"
+import { Mail, MapPin, MessageCircle } from "lucide-react"
 import { Card } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
+import { ContactForm } from "@/components/contact-form"
+import { generateBreadcrumbSchema } from "@/lib/seo/structured-data"
+import { getWhatsAppUrl, SITE_CONFIG } from "@/lib/site-config"
 
-export const metadata = {
-  title: "Contact Us - Organic Bazaar",
-  description: "Contact Organic Bazaar for customer support and inquiries about organic products.",
+export const metadata: Metadata = {
+  title: "Contact Us | Organic Bazaar Pakistan",
+  description:
+    "Order directly on WhatsApp (+92 337 5867343) or reach Organic Bazaar support in Pakistan for Desi Ghee, raw honey, and delivery questions.",
+  alternates: {
+    canonical: "/contact",
+  },
+  openGraph: {
+    title: "Contact Organic Bazaar Pakistan",
+    description: "Direct WhatsApp support (+92 337 5867343) and customer inquiries.",
+    type: "website",
+    url: `${SITE_CONFIG.url}/contact`,
+  },
 }
 
 export default function ContactPage() {
+  const whatsappUrl = getWhatsAppUrl(
+    `Assalam-o-Alaikum ${SITE_CONFIG.name}! I need help with a product or order.`,
+  )
+
   return (
-    <main className="min-h-screen bg-background">
-      <div className="max-w-7xl mx-auto px-4 py-12">
-        {/* Breadcrumb */}
-        <nav className="mb-8 text-sm">
-          <Link href="/" className="text-primary hover:underline">
-            Home
-          </Link>
-          <span className="mx-2 text-muted-foreground">/</span>
-          <span className="text-foreground">Contact Us</span>
-        </nav>
+    <main className="bg-background">
+      <section className="py-16 md:py-24 bg-gradient-to-br from-primary/5 via-background to-accent/5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center space-y-4">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground text-balance">Get in Touch</h1>
+            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
+              Order directly or message us on WhatsApp at{" "}
+              <span className="font-semibold text-foreground">{SITE_CONFIG.whatsappDisplay}</span> for fast help across Pakistan.
+            </p>
+          </div>
+        </div>
+      </section>
 
-        <h1 className="text-4xl font-bold text-foreground mb-2">Contact Us</h1>
-        <p className="text-lg text-muted-foreground mb-12">We'd love to hear from you. Get in touch with our team.</p>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Contact Info */}
-          <div className="space-y-6">
-            <Card className="p-6">
-              <h3 className="text-lg font-semibold text-foreground mb-2">Email</h3>
-              <p className="text-muted-foreground">organicbazaarofficial@gmail.com</p>
-              <p className="text-sm text-muted-foreground mt-1">We'll respond within 24 hours</p>
-            </Card>
-
-            {/* <Card className="p-6">
-              <h3 className="text-lg font-semibold text-foreground mb-2">Phone</h3>
-              <p className="text-muted-foreground">1-800-ORG-GOOD</p>
-              <p className="text-sm text-muted-foreground mt-1">Monday - Friday, 9am - 5pm EST</p>
-            </Card> */}
-
-            <Card className="p-6">
-              <h3 className="text-lg font-semibold text-foreground mb-2">Hours</h3>
-              <div className="text-sm text-muted-foreground space-y-1">
-                <p>Monday - Friday: 9am - 5pm EST</p>
-                <p>Saturday: 10am - 3pm EST</p>
-                <p>Sunday: Closed</p>
+      <section className="py-16 md:py-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+            <Card className="p-6 border-border/50 text-center space-y-3">
+              <div className="w-12 h-12 rounded-lg bg-[#16a34a]/10 flex items-center justify-center mx-auto">
+                <MessageCircle className="w-6 h-6 text-[#16a34a]" />
               </div>
+              <h3 className="text-lg font-bold text-foreground">WhatsApp Ordering &amp; Support</h3>
+              <p className="text-sm text-muted-foreground font-semibold text-foreground">
+                {SITE_CONFIG.whatsappDisplay}
+              </p>
+              <p className="text-xs text-muted-foreground">{SITE_CONFIG.supportHours}</p>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#16a34a] hover:bg-[#15803d] text-white px-4 py-2 text-xs font-semibold transition-colors"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                Chat on WhatsApp
+              </a>
+            </Card>
+
+            <Card className="p-6 border-border/50 text-center space-y-3">
+              <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mx-auto">
+                <Mail className="w-6 h-6 text-primary" />
+              </div>
+              <h3 className="text-lg font-bold text-foreground">Email Support</h3>
+              <p className="text-sm text-muted-foreground">For wholesale &amp; general inquiries</p>
+              <a
+                href={`mailto:${SITE_CONFIG.email}`}
+                className="text-primary hover:underline text-sm font-medium block break-all"
+              >
+                {SITE_CONFIG.email}
+              </a>
+            </Card>
+
+            <Card className="p-6 border-border/50 text-center space-y-3">
+              <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mx-auto">
+                <MapPin className="w-6 h-6 text-primary" />
+              </div>
+              <h3 className="text-lg font-bold text-foreground">Origin &amp; Dispatch</h3>
+              <p className="text-sm text-muted-foreground">Fresh small-batch dispatch nationwide</p>
+              <p className="text-sm font-medium text-foreground">{SITE_CONFIG.originLocation}</p>
             </Card>
           </div>
 
-          {/* Contact Form */}
-          <div className="lg:col-span-2">
-            <Card className="p-8">
-              <form className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="name" className="block text-sm font-medium text-foreground mb-2">
-                      Full Name
-                    </label>
-                    <Input id="name" name="name" required />
-                  </div>
-                  <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-foreground mb-2">
-                      Email Address
-                    </label>
-                    <Input id="email" name="email" type="email" required />
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="subject" className="block text-sm font-medium text-foreground mb-2">
-                    Subject
-                  </label>
-                  <Input id="subject" name="subject" placeholder="What is this about?" required />
-                </div>
-
-                <div>
-                  <label htmlFor="message" className="block text-sm font-medium text-foreground mb-2">
-                    Message
-                  </label>
-                  <Textarea
-                    id="message"
-                    name="message"
-                    placeholder="Tell us more..."
-                    rows={6}
-                    required
-                  />
-                </div>
-
-                <Button type="submit" className="w-full">
-                  Send Message
-                </Button>
-              </form>
-            </Card>
+          <div className="max-w-2xl mx-auto">
+            <ContactForm />
           </div>
         </div>
+      </section>
 
-        {/* FAQ Preview */}
-        <div className="mt-16">
-          <h2 className="text-3xl font-bold text-foreground mb-8">Frequently Asked Questions</h2>
-          <p className="text-muted-foreground mb-6">
-            Can't find what you're looking for?{" "}
-            <Link href="/faq" className="text-primary hover:underline">
-              Visit our FAQ page
-            </Link>
-          </p>
-        </div>
-      </div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            generateBreadcrumbSchema([
+              { name: "Home", path: "/" },
+              { name: "Contact", path: "/contact" },
+            ]),
+          ),
+        }}
+      />
     </main>
   )
 }
